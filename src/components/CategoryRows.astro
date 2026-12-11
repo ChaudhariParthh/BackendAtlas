@@ -1,0 +1,29 @@
+---
+import { Database, Braces, Layers, ArrowUpRight, Boxes } from "lucide-astro";
+import { catalog } from "../lib/catalog";
+const { cats, tech } = await catalog();
+const populated = cats.filter((c) =>
+  tech.some((t) => t.data.category === c.id),
+);
+const icons = [Database, Braces, Layers];
+---
+
+<div class="rows">
+  {populated.map((c, i) => {
+    const Icon = icons[i] || Boxes;
+    return (
+      <a class="catrow" href={"/categories/" + c.id + "/"}>
+        <small>{String(c.data.order).padStart(2, "0")}</small>
+        <Icon />
+        <div>
+          <strong>{c.data.name}</strong>
+          <p>{c.data.description}</p>
+        </div>
+        <span class="count">
+          {tech.filter((t) => t.data.category === c.id).length}
+        </span>
+        <ArrowUpRight size={16} />
+      </a>
+    );
+  })}
+</div>

@@ -1,0 +1,168 @@
+---
+import "../styles/site.css";
+import { Search, Github, Menu, X, Sun, ArrowUpRight } from "lucide-astro";
+const {
+  title = "Everything beyond the frontend.",
+  description = "A field guide to backend technologies, integrations and application architecture.",
+  type = "Project",
+} = Astro.props;
+const nav = [
+  "Home",
+  "Explore",
+  "Categories",
+  "Compare",
+  "Guides",
+  "Stacks",
+  "Fundamentals",
+];
+const path = (n: string) => (n === "Home" ? "/" : "/" + n.toLowerCase() + "/");
+const current = Astro.url.pathname;
+const repo =
+  import.meta.env.PUBLIC_REPO_URL ||
+  "https://github.com/search?q=BackendAtlas&type=repositories";
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script is:inline>
+      try {
+        let t = localStorage.getItem("atlas-theme") || "dark";
+        document.documentElement.dataset.theme =
+          t === "system"
+            ? matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark"
+            : t;
+      } catch {}
+    </script>
+    <title>{title} | BackendAtlas</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title + " | BackendAtlas"} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={new URL(current, Astro.site)} />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="header">
+      <div class="bar wrap">
+        <a class="brand" href="/" aria-label="BackendAtlas home">
+          <span></span>
+        </a>
+        <nav class="desktop" aria-label="Primary">
+          {nav.map((n) => (
+            <a
+              href={path(n)}
+              aria-current={
+                (n === "Home" ? current === "/" : current.startsWith(path(n)))
+                  ? "page"
+                  : undefined
+              }
+            >
+              {n}
+            </a>
+          ))}
+          <i class="indicator"></i>
+        </nav>
+        <div class="actions">
+          <button aria-label="Search directory" data-open="search">
+            <Search />
+          </button>
+          <a href={repo} aria-label="Find BackendAtlas on GitHub">
+            <Github />
+          </a>
+          <label class="theme" title="Appearance">
+            <Sun />
+            <select aria-label="Appearance">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="system">System</option>
+            </select>
+          </label>
+          <button class="mobile" aria-label="Open navigation" data-open="menu">
+            <Menu />
+          </button>
+        </div>
+      </div>
+    </header>
+    <dialog id="menu">
+      <button class="close" aria-label="Close navigation">
+        <X />
+      </button>
+      <h2>Directory</h2>
+      <nav>
+        {nav.map((n) => (
+          <a class="line" href={path(n)}>
+            {n}
+            <ArrowUpRight />
+          </a>
+        ))}
+      </nav>
+    </dialog>
+    <dialog id="search" aria-labelledby="search-title">
+      <div class="sect">
+        <h2 id="search-title">Search BackendAtlas</h2>
+        <button class="close" aria-label="Close search">
+          <X />
+        </button>
+      </div>
+      <input
+        id="global-query"
+        type="search"
+        placeholder="Technology, guide or concept…"
+        aria-label="Search all content"
+      />
+      <div id="matches" aria-live="polite">
+        Start typing to search the atlas.
+      </div>
+    </dialog>
+    <main id="main" data-pagefind-body>
+      <meta data-pagefind-meta={"type:" + type} />
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <div>
+          <a class="brand" href="/" aria-label="BackendAtlas home">
+            <span></span>
+          </a>
+          <p>Everything beyond the frontend.</p>
+        </div>
+        <div>
+          <b>Directory</b>
+          {nav.slice(1, 4).map((n) => (
+            <a href={path(n)}>{n}</a>
+          ))}
+        </div>
+        <div>
+          <b>Learn</b>
+          {nav.slice(4).map((n) => (
+            <a href={path(n)}>{n}</a>
+          ))}
+        </div>
+        <div>
+          <b>Project</b>
+          {[
+            "About",
+            "Methodology",
+            "Contribute",
+            "Changelog",
+            "Licensing",
+            "Privacy",
+          ].map((n) => (
+            <a href={"/project/" + n.toLowerCase() + "/"}>{n}</a>
+          ))}
+          <a href={repo}>GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+    <script src="../scripts/shell.ts"></script>
+  </body>
+</html>

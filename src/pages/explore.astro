@@ -1,0 +1,144 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Heading from "../components/Heading.astro";
+import Mark from "../components/Mark.astro";
+import { catalog } from "../lib/catalog";
+const { tech, category } = await catalog();
+const records = tech.map((t) => ({
+  id: t.id,
+  name: t.data.name,
+  category: category(t.data.category),
+  subcategory: t.data.subcategories.map(category),
+  use: t.data.useCase,
+  language: t.data.language,
+  framework: t.data.frameworks,
+  open: t.data.offerings.map((o) => o.openSource),
+  free: t.data.offerings.map((o) => o.freeTier),
+  host: t.data.offerings.map((o) => o.selfHost),
+  difficulty: t.data.difficulty,
+  verified: t.data.verified,
+  offerings: t.data.offerings,
+  search: [
+    t.data.name,
+    ...t.data.aliases,
+    t.data.summary,
+    category(t.data.category),
+    t.data.useCase,
+  ]
+    .join(" ")
+    .toLowerCase(),
+}));
+const facets = {
+  category: "Category",
+  subcategory: "Subcategory",
+  use: "Use case",
+  language: "Language",
+  framework: "Framework",
+  open: "Open source",
+  free: "Free tier",
+  host: "Self-hosting",
+  difficulty: "Difficulty",
+} as const;
+---
+
+<Layout title="Explore technologies">
+  <div
+    class="wrap content"
+    id="directory"
+    data-records={JSON.stringify(records)}
+  >
+    <Heading
+      label="Explore / Technology index"
+      title="Technology directory"
+      description="Find backend tools by purpose, language and deployment model."
+    />
+    <input
+      id="query"
+      type="search"
+      aria-label="Search technologies"
+      placeholder="Search by name, alias or use case…"
+    />
+    <div class="dir">
+      <aside>
+        <button class="mobile btn" data-open="filters">
+          Filters
+        </button>
+        <div class="facets">
+          <h2>Filters</h2>
+          <form id="facets">
+            {Object.entries(facets).map(([key, label]) => {
+              const values = [
+                ...new Set(
+                  records.flatMap((r) => r[key as keyof typeof facets]),
+                ),
+              ].sort();
+              return (
+                !!values.length && (
+                  <fieldset>
+                    <legend>{label}</legend>
+                    {values.map((v) => (
+                      <label>
+                        <input type="checkbox" name={key} value={v} />
+                        {v}
+                      </label>
+                    ))}
+                  </fieldset>
+                )
+              );
+            })}
+          </form>
+        </div>
+      </aside>
+      <section>
+        <div class="sect">
+          <span id="result-count" aria-live="polite"></span>
+          <select id="sort" aria-label="Sort technologies">
+            <option value="name">Alphabetical</option>
+            <option value="recent">Recently verified</option>
+          </select>
+        </div>
+        <div id="active"></div>
+        <div id="records">
+          {tech.map((t) => (
+            <article class="entry" data-id={t.id}>
+              <Mark logo={t.data.logo} />
+              <div>
+                <small>{category(t.data.category)}</small>
+                <h3>
+                  <a href={"/technologies/" + t.id + "/"}>{t.data.name}</a>
+                </h3>
+                <p>{t.data.summary}</p>
+                <small>
+                  {t.data.offerings.map((o) => (
+                    <span class="offer-summary">
+                      {o.name} | {o.license} | Free tier: {o.freeTier} |
+                      Self-host: {o.selfHost}
+                    </span>
+                  ))}
+                </small>
+              </div>
+              <label>
+                <input class="compare-check" type="checkbox" value={t.id} />{" "}
+                Compare
+              </label>
+            </article>
+          ))}
+        </div>
+        <p id="no-results" hidden>
+          No matching technologies. Clear a filter or try another search.
+        </p>
+        <a id="compare-link" class="btn" href="/compare/">
+          Open comparison →
+        </a>
+      </section>
+    </div>
+    <dialog id="filters">
+      <div class="sect">
+        <h2>Filters</h2>
+        <button class="close">Done</button>
+      </div>
+      <div id="mobile-facets"></div>
+    </dialog>
+  </div>
+</Layout>
+<script src="../scripts/explore.ts"></script>

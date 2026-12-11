@@ -1,0 +1,150 @@
+export {};
+const select = document.querySelector<HTMLSelectElement>(".theme select")!;
+const media = matchMedia("(prefers-color-scheme:light)");
+function theme() {
+  document.documentElement.dataset.theme =
+    select.value === "system"
+      ? media.matches
+        ? "light"
+        : "dark"
+      : select.value;
+}
+try {
+  select.value = localStorage.getItem("atlas-theme") || "dark";
+} catch {}
+select.onchange = () => {
+  theme();
+  try {
+    localStorage.setItem("atlas-theme", select.value);
+  } catch {}
+};
+media.addEventListener("change", theme);
+function openDialog(id: string) {
+  const d = document.getElementById(id) as HTMLDialogElement;
+  d.showModal();
+  d.querySelector<HTMLInputElement>("input")?.focus();
+}
+document
+  .querySelectorAll<HTMLElement>("[data-open]")
+  .forEach((b) => (b.onclick = () => openDialog(b.dataset.open!)));
+document.querySelectorAll("dialog").forEach((d) => {
+  d.querySelector<HTMLButtonElement>(".close")?.addEventListener("click", () =>
+    d.close(),
+  );
+  d.onclick = (e) => {
+    if (
+      e.target === d &&
+      !(
+        e.offsetX >= 0 &&
+        e.offsetX < d.clientWidth &&
+        e.offsetY >= 0 &&
+        e.offsetY < d.clientHeight
+      )
+    )
+      d.close();
+  };
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    openDialog("search");
+  }
+});
+const q = document.querySelector<HTMLInputElement>("#global-query")!,
+  matches = document.querySelector<HTMLElement>("#matches")!;
+let seq = 0;
+q.oninput = async () => {
+  const ticket = ++seq,
+    term = q.value.trim();
+  matches.textContent = term
+    ? "Searching…"
+    : "Start typing to search the atlas.";
+  if (!term) return;
+  try {
+    const path = "/pagefind/pagefind.js";
+    const engine = await import(/* @vite-ignore */ path);
+    const result = await engine.search(term);
+    const pages = await Promise.all(
+      result.results
+        .slice(0, 24)
+        .map((r: { data: () => Promise<any> }) => r.data()),
+    );
+    if (ticket !== seq) return;
+    matches.replaceChildren();
+    for (const group of new Set<string>(
+      pages.map((p) => p.meta.type || "Pages"),
+    )) {
+      const h = document.createElement("h3");
+      h.textContent = group;
+      matches.append(h);
+      for (const p of pages.filter((p) => (p.meta.type || "Pages") === group)) {
+        const a = document.createElement("a");
+        a.href = p.url;
+        a.className = "search-result";
+        a.textContent = p.meta.title.split(" | ")[0];
+        const small = document.createElement("small");
+        const parsed = new DOMParser().parseFromString(p.excerpt, "text/html");
+        for (const n of parsed.body.childNodes) {
+          const el = document.createElement(
+            n.nodeName === "MARK" ? "mark" : "span",
+          );
+          el.textContent = n.textContent;
+          small.append(el);
+        }
+        a.append(small);
+        matches.append(a);
+      }
+    }
+    if (!pages.length) matches.textContent = "No results. Try a broader term.";
+  } catch {
+    if (ticket === seq)
+      matches.textContent =
+        "Search index unavailable. Browse Explore or build the local index.";
+  }
+};
+document.querySelector("#search")!.addEventListener("keydown", (e) => {
+  const k = e as KeyboardEvent;
+  if (!["ArrowDown", "ArrowUp"].includes(k.key)) return;
+  k.preventDefault();
+  const links = [...matches.querySelectorAll("a")];
+  if (links.length)
+    links[
+      (links.indexOf(document.activeElement as HTMLAnchorElement) +
+        (k.key === "ArrowDown" ? 1 : -1) +
+        links.length) %
+        links.length
+    ].focus();
+});
+const nav = document.querySelector<HTMLElement>("nav.desktop")!,
+  indicator = nav.querySelector<HTMLElement>("i")!;
+function position(a: HTMLElement | null) {
+  indicator.style.opacity = a ? "1" : "0";
+  if (a) {
+    indicator.style.width = a.offsetWidth + "px";
+    indicator.style.transform = "translateX(" + a.offsetLeft + "px)";
+  }
+}
+const reset = () => position(nav.querySelector("[aria-current]"));
+reset();
+document.fonts.ready.then(reset);
+window.addEventListener("resize", reset);
+nav.onmouseleave = reset;
+nav.addEventListener("focusout", reset);
+nav.querySelectorAll("a").forEach((a) => {
+  a.onmouseenter = a.onfocus = () => position(a);
+});
+document.querySelectorAll("pre").forEach((pre) => {
+  const btn = document.createElement("button");
+  btn.className = "copy";
+  btn.textContent = "Copy";
+  pre.before(btn);
+  btn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent || "");
+      btn.textContent = "Copied";
+    } catch {
+      btn.textContent = "Select code to copy";
+    }
+    setTimeout(() => (btn.textContent = "Copy"), 1500);
+  };
+});

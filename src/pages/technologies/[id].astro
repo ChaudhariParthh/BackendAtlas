@@ -1,0 +1,202 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { Code } from "astro:components";
+import Mark from "../../components/Mark.astro";
+import { catalog } from "../../lib/catalog";
+import { getEntry, render } from "astro:content";
+export async function getStaticPaths() {
+  return (await catalog()).tech.map((t) => ({
+    params: { id: t.id },
+    props: { t },
+  }));
+}
+const { t } = Astro.props,
+  d = t.data;
+const { tech, articles, category } = await catalog();
+const note = await getEntry("notes", t.id);
+if (!note) throw Error("Missing notes for " + t.id);
+const { Content } = await render(note);
+const blocks = [
+  ...(note.body || "").matchAll(/\x60{3}(\w+)\n([\s\S]*?)\x60{3}/g),
+];
+const tabs = [
+  "Overview",
+  "Features",
+  "Integration",
+  "Code examples",
+  "Pricing and licensing",
+  "Pros and cons",
+  "Alternatives",
+];
+const slug = (v: string) => v.toLowerCase().replaceAll(" ", "-");
+const related = articles.filter(
+  (a) => a.data.section === "guides" && a.data.tech.includes(t.id),
+);
+---
+
+<Layout title={d.name} description={d.summary} type="Technology">
+  <div class="wrap content">
+    <div class="crumb">
+      <a href="/explore/">Explore</a> /{" "}
+      <a href={"/categories/" + d.category + "/"}>{category(d.category)}</a>
+    </div>
+    <div class="tech-head">
+      <Mark logo={t.data.logo} />
+      <div>
+        <div class="eyebrow">Technology record</div>
+        <h1>{d.name}</h1>
+      </div>
+    </div>
+    <p class="lead">{d.summary}</p>
+    <div class="ctas">
+      <a class="btn primary" href={"/compare/?ids=" + t.id}>
+        Add to comparison
+      </a>
+      {[
+        [d.website, "Website"],
+        [d.docs, "Documentation"],
+        [d.repo, "GitHub"],
+      ].map(
+        ([url, n]) =>
+          url && (
+            <a class="btn" href={url}>
+              {n} ↗
+            </a>
+          ),
+      )}
+    </div>
+    <p class="meta">
+      {d.offerings[0].license} · Self-hosted · Verified {d.verified}
+    </p>
+    <nav class="tabs" aria-label="Technology sections">
+      {tabs.map((n) => (
+        <a href={"#" + slug(n)}>{n}</a>
+      ))}
+    </nav>
+    <div class="panels">
+      {tabs.map((n, i) => (
+        <section id={slug(n)} class="panel prose" tabindex="0">
+          <h2>{n}</h2>
+          {i === 0 ? (
+            <>
+              <p>{d.summary}</p>
+              <h3>Use case</h3>
+              <p>{d.useCase}</p>
+              <h3>Learning difficulty · {d.difficulty}</h3>
+              <p>{d.rationale}</p>
+            </>
+          ) : i === 1 ? (
+            <>
+              <p>{d.feature}</p>
+              <h3>Language</h3>
+              <p>{d.language}</p>
+              <h3>Compatible technologies</h3>
+              {d.compatible.map((id) => (
+                <a href={"/technologies/" + id + "/"}>
+                  {tech.find((t) => t.id === id)?.data.name}
+                </a>
+              ))}
+            </>
+          ) : i === 2 ? (
+            <>
+              <Content />
+              {related.map((a) => (
+                <a class="line" href={"/" + a.id + "/"}>
+                  {a.data.title} ↗
+                </a>
+              ))}
+            </>
+          ) : i === 3 ? (
+            blocks.map(([, lang, code]) => (
+              <Code
+                lang={lang as "bash" | "python" | "typescript"}
+                code={code.trimEnd()}
+              />
+            ))
+          ) : i === 4 ? (
+            d.offerings.map((o) => (
+              <>
+                <h3>{o.name}</h3>
+                <p>
+                  {o.license} · {o.deployment}
+                </p>
+                <p>
+                  {o.pricing}{" "}
+                  {o.source && <a href={o.source}>Provider terms</a>}
+                </p>
+                <p>
+                  Free tier: {o.freeTier}. Self-hosting: {o.selfHost}.
+                </p>
+              </>
+            ))
+          ) : i === 5 ? (
+            <>
+              <h3>Advantage</h3>
+              <p>{d.feature}</p>
+              <h3>Limitation</h3>
+              <p>{d.limitation}</p>
+            </>
+          ) : (
+            d.alternatives.map((id) => (
+              <a class="line" href={"/technologies/" + id + "/"}>
+                {tech.find((t) => t.id === id)?.data.name} ↗
+              </a>
+            ))
+          )}
+        </section>
+      ))}
+    </div>
+    <details>
+      <summary>Official sources</summary>
+      {d.sources.map((u) => (
+        <a class="line" href={u}>
+          {u}
+        </a>
+      ))}
+    </details>
+  </div>
+</Layout>
+<script>
+  const nav = document.querySelector(".tabs")!,
+    links = [...nav.querySelectorAll("a")];
+  nav.setAttribute("role", "tablist");
+  function show() {
+    const active = links.find((a) => a.hash === location.hash) || links[0];
+    for (const a of links) {
+      const selected = active === a,
+        p = document.getElementById(a.hash.slice(1))!;
+      a.id = "tab-" + p.id;
+      a.setAttribute("role", "tab");
+      a.setAttribute("aria-controls", p.id);
+      a.setAttribute("aria-selected", String(selected));
+      a.tabIndex = selected ? 0 : -1;
+      p.setAttribute("role", "tabpanel");
+      p.setAttribute("aria-labelledby", a.id);
+      p.hidden = !selected;
+    }
+  }
+  show();
+  window.addEventListener("hashchange", show);
+  links.forEach((a, i) => {
+    a.onclick = (e) => {
+      e.preventDefault();
+      history.pushState(null, "", a.hash);
+      show();
+    };
+    a.onkeydown = (e) => {
+      const index = (
+        {
+          ArrowRight: (i + 1) % links.length,
+          ArrowLeft: (i + links.length - 1) % links.length,
+          Home: 0,
+          End: links.length - 1,
+        } as Record<string, number>
+      )[e.key];
+      if (index !== undefined) {
+        e.preventDefault();
+        links[index].click();
+        links[index].focus();
+      }
+    };
+  });
+</script>

@@ -1,0 +1,100 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Heading from "../../components/Heading.astro";
+import { catalog } from "../../lib/catalog";
+import { render } from "astro:content";
+export async function getStaticPaths() {
+  return (await catalog()).articles.map((a) => ({
+    params: { section: a.data.section, id: a.id.split("/").pop() },
+    props: { a },
+  }));
+}
+const { a } = Astro.props;
+const d = a.data;
+const { Content, headings } = await render(a);
+const { articles, tech } = await catalog();
+const other = articles.filter(
+  (v) =>
+    v.id !== a.id &&
+    (v.data.section === d.section ||
+      (v.data.section === "guides" &&
+        v.data.tech.some((t) => d.tech.includes(t)))),
+);
+const related = [
+  ...other.filter((v) => v.data.section === "guides").slice(0, 2),
+  ...other.filter((v) => v.data.section !== "guides").slice(0, 2),
+];
+---
+
+<Layout title={d.title} description={d.summary} type={d.section}>
+  <div class="wrap content">
+    <a href={d.section === "project" ? "/" : "/" + d.section + "/"}>
+      ← {d.section === "project" ? "Home" : d.section}
+    </a>
+    <Heading label={d.topic} title={d.title} description={d.summary} />
+    <div class="doc">
+      <article class="prose">
+        {d.requires && (
+          <div class="callout">
+            <strong>Before you begin</strong>
+            <p>
+              {d.requires} · {d.version} · {d.difficulty}
+            </p>
+            <small>Verified {d.verified}</small>
+          </div>
+        )}
+        {d.section === "stacks" && (
+          <div class="flow">
+            <span>Client</span> →{" "}
+            {d.tech.map((t, i) => (
+              <>
+                <a href={"/technologies/" + t + "/"}>{t}</a>
+                {d.tech.length - 1 > i && " → "}
+              </>
+            ))}
+          </div>
+        )}
+        <Content />
+        {d.sources.length > 0 && (
+          <>
+            <h2>Official references</h2>
+            {d.sources.map((u) => (
+              <a class="line" href={u}>
+                {u} ↗
+              </a>
+            ))}
+          </>
+        )}
+        {d.section === "project" && a.id.endsWith("contribute") && (
+          <a href="/CONTRIBUTING.md">Read contribution guidelines ↗</a>
+        )}
+        {d.tech.length > 0 && (
+          <>
+            <h2>Related technologies</h2>
+            {d.tech.map((id) => (
+              <a class="line" href={"/technologies/" + id + "/"}>
+                {tech.find((t) => t.id === id)?.data.name} ↗
+              </a>
+            ))}
+          </>
+        )}
+        {related.length > 0 && (
+          <>
+            <h2>Read next</h2>
+            {related.map((v) => (
+              <a class="line" href={"/" + v.id + "/"}>
+                {v.data.title} ↗
+              </a>
+            ))}
+          </>
+        )}
+      </article>
+      <aside class="toc">
+        <div class="eyebrow">On this page</div>
+        {headings.map((h) => (
+          <a href={"#" + h.slug}>{h.text}</a>
+        ))}
+      </aside>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,78 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Heading from "../../components/Heading.astro";
+import { catalog } from "../../lib/catalog";
+export function getStaticPaths() {
+  return [
+    [
+      "guides",
+      "Integration guides",
+      "Connect tools through a working example.",
+    ],
+    [
+      "stacks",
+      "Recommended stacks",
+      "Trace component responsibilities and data flow for a specific application.",
+    ],
+    [
+      "fundamentals",
+      "Backend fundamentals",
+      "Build a working vocabulary for the systems behind an application.",
+    ],
+  ].map(([section, title, description]) => ({
+    params: { section },
+    props: { title, description },
+  }));
+}
+const { title, description } = Astro.props;
+const items = (await catalog()).articles.filter(
+  (a) => a.data.section === Astro.params.section,
+);
+---
+
+<Layout title={title}>
+  <div class="wrap content">
+    <Heading
+      label="BackendAtlas / Library"
+      title={title}
+      description={description}
+    />
+    <input
+      type="search"
+      id="library-search"
+      aria-label={"Search " + title}
+      placeholder={"Search " + title.toLowerCase() + "…"}
+    />
+    <div class="library">
+      {items.map((a) => (
+        <a class="line" href={"/" + a.id + "/"}>
+          <span>
+            <small>{a.data.topic}</small>
+            <h3>{a.data.title}</h3>
+            <p>{a.data.summary}</p>
+            <small>
+              {a.data.tech.join(" / ")} {a.data.difficulty} {a.data.verified}
+            </small>
+          </span>
+          ↗
+        </a>
+      ))}
+    </div>
+    <p hidden id="empty">
+      No matching entries.
+    </p>
+  </div>
+</Layout>
+<script>
+  const input = document.querySelector<HTMLInputElement>("#library-search")!,
+    rows = [...document.querySelectorAll<HTMLElement>(".library a")];
+  input.oninput = () => {
+    rows.forEach(
+      (r) =>
+        (r.hidden = !r.textContent
+          ?.toLowerCase()
+          .includes(input.value.toLowerCase())),
+    );
+    document.getElementById("empty")!.hidden = rows.some((r) => !r.hidden);
+  };
+</script>

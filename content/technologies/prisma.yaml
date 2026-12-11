@@ -1,0 +1,37 @@
+name: Prisma
+aliases:
+  - Prisma ORM
+summary: A type-safe database client and migration toolkit for JavaScript and TypeScript.
+category: orm-and-database-tooling
+useCase: Relational data access
+feature: Generated client and migrations
+language: TypeScript
+frameworks: []
+difficulty: Intermediate
+rationale:
+  Follow the SQLite quickstart for your Prisma version to install the CLI and configure a
+  local schema. Check the installed version before generating a client.
+offerings:
+  - name: Prisma library
+    license: Apache-2.0
+    openSource: "Yes"
+    freeTier: Not applicable
+    selfHost: "Yes"
+    deployment: Application library
+    pricing: No software license fee. Infrastructure costs depend on your deployment.
+limitation: Client generation follows schema changes.
+website: https://www.prisma.io
+docs: https://www.prisma.io/docs/orm
+repo: https://github.com/prisma/prisma
+sources:
+  - https://www.prisma.io/docs/orm
+  - https://github.com/prisma/prisma
+verified: "2026-12-11"
+alternatives:
+  - drizzle
+compatible:
+  - postgresql
+
+logo:
+  file: /technology/prisma.svg
+  source: https://github.com/devicons/devicon/tree/master/icons/prisma

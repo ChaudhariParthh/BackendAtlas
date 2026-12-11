@@ -1,0 +1,12 @@
+---
+import { Terminal } from "lucide-astro";
+const { logo } = Astro.props;
+---
+
+<span class="mark" aria-hidden="true">
+  {logo ? (
+    <img src={logo.file} alt="" width="27" height="27" loading="lazy" />
+  ) : (
+    <Terminal />
+  )}
+</span>

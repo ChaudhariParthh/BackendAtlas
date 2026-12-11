@@ -1,0 +1,35 @@
+name: SQLite
+aliases:
+  - sqlite3
+summary: An embedded SQL engine that stores a database in a local file.
+category: sql-databases
+useCase: Embedded applications
+feature: Single-file storage
+language: SQL
+frameworks: []
+difficulty: Beginner
+rationale: A local shell and one file are enough for a first query.
+offerings:
+  - name: SQLite engine
+    license: Public domain
+    openSource: "Yes"
+    freeTier: Not applicable
+    selfHost: "Yes"
+    deployment: Embedded
+    pricing: No software license fee. Infrastructure costs depend on your deployment.
+limitation: Concurrent writers take turns.
+website: https://sqlite.org
+docs: https://sqlite.org/quickstart.html
+repo: https://github.com/sqlite/sqlite
+sources:
+  - https://sqlite.org/quickstart.html
+  - https://github.com/sqlite/sqlite
+verified: "2026-12-11"
+alternatives:
+  - postgresql
+compatible:
+  - sqlalchemy
+
+logo:
+  file: /technology/sqlite.svg
+  source: https://github.com/devicons/devicon/tree/master/icons/sqlite

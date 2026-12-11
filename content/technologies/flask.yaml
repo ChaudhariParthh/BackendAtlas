@@ -1,0 +1,38 @@
+name: Flask
+aliases:
+  - Pallets Flask
+summary: A Python web framework for mapping requests to application functions.
+category: backend-frameworks
+useCase: HTTP APIs
+feature: URL routing and templates
+language: Python
+frameworks:
+  - Flask
+difficulty: Intermediate
+rationale:
+  Create a virtual environment, install Flask, save the example as app.py and run flask run
+  locally.
+offerings:
+  - name: Flask library
+    license: BSD-3-Clause
+    openSource: "Yes"
+    freeTier: Not applicable
+    selfHost: "Yes"
+    deployment: Application library
+    pricing: No software license fee. Infrastructure costs depend on your deployment.
+limitation: Production serving requires a WSGI server.
+website: https://flask.palletsprojects.com
+docs: https://flask.palletsprojects.com/en/stable/quickstart/
+repo: https://github.com/pallets/flask
+sources:
+  - https://flask.palletsprojects.com/en/stable/quickstart/
+  - https://github.com/pallets/flask
+verified: "2026-12-11"
+alternatives:
+  - express
+compatible:
+  - sqlalchemy
+
+logo:
+  file: /technology/flask.svg
+  source: https://github.com/devicons/devicon/tree/master/icons/flask

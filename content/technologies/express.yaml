@@ -1,0 +1,36 @@
+name: Express
+aliases:
+  - Express.js
+summary: A minimal Node.js framework for routing HTTP requests through middleware.
+category: backend-frameworks
+useCase: HTTP APIs
+feature: Composable middleware
+language: JavaScript
+frameworks:
+  - Express
+difficulty: Intermediate
+rationale: Install a supported Node.js release. Run the example in an empty project and visit localhost:3000.
+offerings:
+  - name: Express library
+    license: MIT
+    openSource: "Yes"
+    freeTier: Not applicable
+    selfHost: "Yes"
+    deployment: Application library
+    pricing: No software license fee. Infrastructure costs depend on your deployment.
+limitation: Validation requires an explicit application choice.
+website: https://expressjs.com
+docs: https://expressjs.com/en/starter/hello-world.html
+repo: https://github.com/expressjs/express
+sources:
+  - https://expressjs.com/en/starter/hello-world.html
+  - https://github.com/expressjs/express
+verified: "2026-12-11"
+alternatives:
+  - fastify
+compatible:
+  - prisma
+
+logo:
+  file: /technology/express.svg
+  source: https://github.com/devicons/devicon/tree/master/icons/express

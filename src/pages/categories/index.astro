@@ -1,0 +1,29 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Heading from "../../components/Heading.astro";
+import CategoryRows from "../../components/CategoryRows.astro";
+import { catalog } from "../../lib/catalog";
+const { cats, tech } = await catalog();
+---
+
+<Layout title="Technology categories" type="Category">
+  <div class="wrap content">
+    <Heading
+      label="Directory / Taxonomy"
+      title="Technology categories"
+      description="Browse the published directory by the work each technology does."
+    />
+    <CategoryRows />
+    <details>
+      <summary>View the full taxonomy ({cats.length} categories)</summary>
+      {cats.map((c) => (
+        <a class="line" href={"/categories/" + c.id + "/"}>
+          {c.data.name}
+          <small>
+            {tech.filter((t) => t.data.category === c.id).length} records
+          </small>
+        </a>
+      ))}
+    </details>
+  </div>
+</Layout>

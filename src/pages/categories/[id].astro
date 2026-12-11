@@ -1,0 +1,36 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Heading from "../../components/Heading.astro";
+import { catalog } from "../../lib/catalog";
+export async function getStaticPaths() {
+  return (await catalog()).cats.map((c) => ({
+    params: { id: c.id },
+    props: { c },
+  }));
+}
+const { c } = Astro.props;
+const rows = (await catalog()).tech.filter((t) => t.data.category === c.id);
+---
+
+<Layout title={c.data.name} type="Category">
+  <div class="wrap content">
+    <a href="/categories/">← Categories</a>
+    <Heading
+      label="Category index"
+      title={c.data.name}
+      description={c.data.description}
+    />
+    {rows.map((t) => (
+      <a class="line" href={"/technologies/" + t.id + "/"}>
+        <strong>{t.data.name}</strong>
+        <span>{t.data.summary}</span>↗
+      </a>
+    ))}
+    {!rows.length && (
+      <p>
+        No reviewed records yet.{" "}
+        <a href="/project/contribute/">Suggest a technology.</a>
+      </p>
+    )}
+  </div>
+</Layout>

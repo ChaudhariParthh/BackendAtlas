@@ -1,0 +1,33 @@
+name: Drizzle
+aliases:
+  - Drizzle ORM
+summary: A TypeScript ORM with a SQL-like query builder and typed table definitions.
+category: orm-and-database-tooling
+useCase: Relational data access
+feature: Typed queries and schema definitions
+language: TypeScript
+frameworks: []
+difficulty: Intermediate
+rationale:
+  Install drizzle-orm in a TypeScript project. Save the table definition in the schema module
+  used by your SQLite driver.
+offerings:
+  - name: Drizzle library
+    license: Apache-2.0
+    openSource: "Yes"
+    freeTier: Not applicable
+    selfHost: "Yes"
+    deployment: Application library
+    pricing: No software license fee. Infrastructure costs depend on your deployment.
+limitation: Driver configuration depends on the database.
+website: https://orm.drizzle.team
+docs: https://orm.drizzle.team/docs/overview
+repo: https://github.com/drizzle-team/drizzle-orm
+sources:
+  - https://orm.drizzle.team/docs/overview
+  - https://github.com/drizzle-team/drizzle-orm
+verified: "2026-12-11"
+alternatives:
+  - prisma
+compatible:
+  - sqlite

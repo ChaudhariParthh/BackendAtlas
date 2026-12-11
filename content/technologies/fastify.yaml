@@ -1,0 +1,36 @@
+name: Fastify
+aliases:
+  - Fastify.js
+summary: A Node.js web framework with schema-based validation and plugin encapsulation.
+category: backend-frameworks
+useCase: HTTP APIs
+feature: Route schemas and plugins
+language: JavaScript
+frameworks:
+  - Fastify
+difficulty: Intermediate
+rationale: Install Node.js. Run the server locally, then request the root route.
+offerings:
+  - name: Fastify library
+    license: MIT
+    openSource: "Yes"
+    freeTier: Not applicable
+    selfHost: "Yes"
+    deployment: Application library
+    pricing: No software license fee. Infrastructure costs depend on your deployment.
+limitation: Plugin registration order matters.
+website: https://fastify.dev
+docs: https://fastify.dev/docs/latest/Guides/Getting-Started/
+repo: https://github.com/fastify/fastify
+sources:
+  - https://fastify.dev/docs/latest/Guides/Getting-Started/
+  - https://github.com/fastify/fastify
+verified: "2026-12-11"
+alternatives:
+  - express
+compatible:
+  - drizzle
+
+logo:
+  file: /technology/fastify.svg
+  source: https://github.com/devicons/devicon/tree/master/icons/fastify

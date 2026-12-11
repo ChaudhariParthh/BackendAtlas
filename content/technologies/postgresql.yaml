@@ -1,0 +1,47 @@
+name: PostgreSQL
+aliases:
+  - Postgres
+summary: A relational database server for shared, transactional application data.
+category: sql-databases
+useCase: Multi-user applications
+feature: Transactions and constraints
+language: SQL
+frameworks: []
+difficulty: Intermediate
+rationale:
+  Install PostgreSQL and start the server. Use a role with database creation privileges for
+  this example.
+offerings:
+  - name: PostgreSQL engine
+    license: PostgreSQL License
+    openSource: "Yes"
+    freeTier: Not applicable
+    selfHost: "Yes"
+    deployment: Self-managed database server
+    pricing: No software license fee. Infrastructure costs depend on your deployment.
+  - name: PostgreSQL hosted by Neon
+    license: Provider service terms
+    openSource: Not applicable
+    freeTier: "Yes"
+    selfHost: "No"
+    deployment: Managed database service
+    pricing: Free plan with compute, storage and transfer limits. Paid plans charge for usage.
+    source: https://neon.com/pricing
+limitation: Requires a running database server.
+website: https://www.postgresql.org
+docs: https://www.postgresql.org/docs/current/tutorial.html
+repo: https://github.com/postgres/postgres
+sources:
+  - https://www.postgresql.org/docs/current/tutorial.html
+  - https://github.com/postgres/postgres
+  - https://neon.com/pricing
+  - https://www.postgresql.org/about/licence/
+verified: "2026-12-11"
+alternatives:
+  - sqlite
+compatible:
+  - sqlalchemy
+
+logo:
+  file: /technology/postgresql.svg
+  source: https://github.com/devicons/devicon/tree/master/icons/postgresql

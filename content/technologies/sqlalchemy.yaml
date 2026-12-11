@@ -1,0 +1,35 @@
+name: SQLAlchemy
+aliases:
+  - SQL Alchemy
+summary: A Python SQL toolkit with an expression language and an object-relational mapper.
+category: orm-and-database-tooling
+useCase: Relational data access
+feature: SQL expressions and unit-of-work sessions
+language: Python
+frameworks: []
+difficulty: Intermediate
+rationale: Install SQLAlchemy 2.x in a Python virtual environment. Run the example as a Python script.
+offerings:
+  - name: SQLAlchemy library
+    license: MIT
+    openSource: "Yes"
+    freeTier: Not applicable
+    selfHost: "Yes"
+    deployment: Application library
+    pricing: No software license fee. Infrastructure costs depend on your deployment.
+limitation: Session and transaction lifetimes require care.
+website: https://www.sqlalchemy.org
+docs: https://docs.sqlalchemy.org/en/20/tutorial/
+repo: https://github.com/sqlalchemy/sqlalchemy
+sources:
+  - https://docs.sqlalchemy.org/en/20/tutorial/
+  - https://github.com/sqlalchemy/sqlalchemy
+verified: "2026-12-11"
+alternatives:
+  - prisma
+compatible:
+  - sqlite
+
+logo:
+  file: /technology/sqlalchemy.svg
+  source: https://github.com/devicons/devicon/tree/master/icons/sqlalchemy

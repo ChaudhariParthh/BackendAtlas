@@ -1,0 +1,90 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Heading from "../components/Heading.astro";
+import { catalog } from "../lib/catalog";
+const { tech } = await catalog();
+const rows = tech.flatMap((t) =>
+  t.data.offerings.map((o) => ({
+    id: t.id,
+    name: o.name,
+    Purpose: t.data.summary,
+    Features: t.data.feature,
+    License: o.license,
+    Pricing: o.pricing,
+    "Free tier": o.freeTier,
+    Deployment: o.deployment,
+    "Self-hosting": o.selfHost,
+    Frameworks: t.data.frameworks.join(", ") || "Unknown",
+    Difficulty: t.data.difficulty,
+    Limitations: o.source ? o.pricing : t.data.limitation,
+    "Use case": t.data.useCase,
+  })),
+);
+---
+
+<Layout title="Compare technologies">
+  <div class="wrap content">
+    <Heading
+      label="Compare / Workspace"
+      title="Compare technologies"
+      description="Inspect offerings side by side. Choose tools that solve the same problem."
+    />
+    <label for="find">Find a technology</label>
+    <input id="find" type="search" placeholder="Filter technology names…" />
+    <div class="choices">
+      {tech.map((t) => (
+        <label>
+          <input type="checkbox" class="pick" value={t.id} />
+          {t.data.name}
+        </label>
+      ))}
+    </div>
+    <div id="comparison" data-rows={JSON.stringify(rows)} class="scroll"></div>
+  </div>
+</Layout>
+<script>
+  const box = document.querySelector<HTMLElement>("#comparison")!,
+    rows = JSON.parse(box.dataset.rows!) as Record<string, string>[],
+    checks = [...document.querySelectorAll<HTMLInputElement>(".pick")],
+    params = new URLSearchParams(location.search);
+  const initial = (params.get("ids") ?? "postgresql,sqlite").split(",");
+  checks.forEach((c) => (c.checked = initial.includes(c.value)));
+  function draw() {
+    const ids = checks.filter((c) => c.checked).map((c) => c.value);
+    history.replaceState(null, "", "?ids=" + ids.join(","));
+    const chosen = rows.filter((r) => ids.includes(r.id));
+    box.replaceChildren();
+    if (chosen.length < 2) {
+      box.textContent = "Select at least two technologies to compare.";
+      return;
+    }
+    const table = document.createElement("table");
+    const head = table.createTHead().insertRow();
+    for (const title of ["Attribute", ...chosen.map((c) => c.name)]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = title;
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const field of Object.keys(chosen[0]).slice(2)) {
+      const tr = body.insertRow(),
+        th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = field;
+      tr.append(th);
+      chosen.forEach(
+        (c) => (tr.insertCell().textContent = c[field] || "Unknown"),
+      );
+    }
+    box.append(table);
+  }
+  draw();
+  checks.forEach((c) => (c.onchange = draw));
+  const find = document.querySelector<HTMLInputElement>("#find")!;
+  find.oninput = () =>
+    checks.forEach(
+      (c) =>
+        (c.parentElement!.hidden = !c.value.includes(find.value.toLowerCase())),
+    );
+</script>
