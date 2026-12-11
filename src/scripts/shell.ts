@@ -1,24 +1,38 @@
 export {};
-const select = document.querySelector<HTMLSelectElement>(".theme select")!;
-const media = matchMedia("(prefers-color-scheme:light)");
-function theme() {
-  document.documentElement.dataset.theme =
-    select.value === "system"
-      ? media.matches
+const root = document.documentElement;
+const themeButtons = document.querySelectorAll<HTMLButtonElement>(
+  "[data-theme-option]",
+);
+const media = matchMedia("(prefers-color-scheme: light)");
+
+function applyTheme() {
+  const preference = root.dataset.themePreference;
+  root.dataset.theme =
+    preference === "light" || preference === "dark"
+      ? preference
+      : media.matches
         ? "light"
-        : "dark"
-      : select.value;
+        : "dark";
+  for (const button of themeButtons) {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.themeOption === preference),
+    );
+  }
 }
-try {
-  select.value = localStorage.getItem("atlas-theme") || "dark";
-} catch {}
-select.onchange = () => {
-  theme();
-  try {
-    localStorage.setItem("atlas-theme", select.value);
-  } catch {}
-};
-media.addEventListener("change", theme);
+
+for (const button of themeButtons) {
+  button.addEventListener("click", () => {
+    const preference = button.dataset.themeOption!;
+    root.dataset.themePreference = preference;
+    applyTheme();
+    try {
+      localStorage.setItem("atlas-theme", preference);
+    } catch {}
+  });
+}
+media.addEventListener("change", applyTheme);
+applyTheme();
 function openDialog(id: string) {
   const d = document.getElementById(id) as HTMLDialogElement;
   d.showModal();

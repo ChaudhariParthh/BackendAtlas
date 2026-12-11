@@ -1,5 +1,21 @@
 import { test, expect } from "@playwright/test";
 import { readdirSync } from "node:fs";
+test("theme defaults to System and follows OS changes", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const root = page.locator("html");
+  const system = page.getByRole("button", { name: "System" });
+  await expect(system).toHaveAttribute("aria-pressed", "true");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Day" }).click();
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await system.click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(system).toHaveAttribute("aria-pressed", "true");
+});
 test("production routes, assets, console and internal links", async ({
   page,
   request,
@@ -51,9 +67,7 @@ for (const width of [320, 768, 1440])
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page
-      .getByRole("combobox", { name: "Appearance" })
-      .selectOption("light");
+    await page.getByRole("button", { name: "Day" }).click();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.keyboard.press("Control+k");

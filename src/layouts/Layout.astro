@@ -1,6 +1,15 @@
 ---
 import "../styles/site.css";
-import { Search, Github, Menu, X, Sun, ArrowUpRight } from "lucide-astro";
+import {
+  Search,
+  Github,
+  Menu,
+  X,
+  Monitor,
+  Sun,
+  Moon,
+  ArrowUpRight,
+} from "lucide-astro";
 const {
   title = "Everything beyond the frontend.",
   description = "A field guide to backend technologies, integrations and application architecture.",
@@ -23,20 +32,24 @@ const repo =
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-theme-preference="system">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script is:inline>
+      let preference = "system";
       try {
-        let t = localStorage.getItem("atlas-theme") || "dark";
-        document.documentElement.dataset.theme =
-          t === "system"
-            ? matchMedia("(prefers-color-scheme: light)").matches
-              ? "light"
-              : "dark"
-            : t;
+        const saved = localStorage.getItem("atlas-theme");
+        if (saved === "light" || saved === "dark") preference = saved;
       } catch {}
+      const root = document.documentElement;
+      root.dataset.themePreference = preference;
+      root.dataset.theme =
+        preference === "system"
+          ? matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark"
+          : preference;
     </script>
     <title>{title} | BackendAtlas</title>
     <meta name="description" content={description} />
@@ -78,14 +91,25 @@ const repo =
           <a href={repo} aria-label="Find BackendAtlas on GitHub">
             <Github />
           </a>
-          <label class="theme" title="Appearance">
-            <Sun />
-            <select aria-label="Appearance">
-              <option value="dark">Dark</option>
-              <option value="light">Light</option>
-              <option value="system">System</option>
-            </select>
-          </label>
+          <div class="theme" role="group" aria-label="Appearance">
+            {(
+              [
+                ["system", "System", Monitor],
+                ["light", "Day", Sun],
+                ["dark", "Night", Moon],
+              ] as const
+            ).map(([value, label, Icon]) => (
+              <button
+                type="button"
+                data-theme-option={value}
+                aria-label={label}
+                title={label}
+                aria-pressed={value === "system" ? "true" : "false"}
+              >
+                <Icon aria-hidden="true" />
+              </button>
+            ))}
+          </div>
           <button class="mobile" aria-label="Open navigation" data-open="menu">
             <Menu />
           </button>

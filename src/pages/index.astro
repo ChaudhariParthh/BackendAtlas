@@ -7,7 +7,6 @@ import {
   Search,
   ArrowRight,
   ArrowUpRight,
-  ScanLine,
   BookOpen,
   Columns2,
   Waypoints,
@@ -28,8 +27,9 @@ const journey = [
 ---
 
 <Layout>
-  <div class="wrap">
-    <section class="hero">
+  <section class="hero-backdrop">
+    <canvas class="hero-terrain" aria-hidden="true"></canvas>
+    <div class="wrap hero">
       <div class="hero-copy">
         <div class="eyebrow">
           <i></i> The open backend directory
@@ -56,29 +56,9 @@ const journey = [
           </a>
         </div>
       </div>
-      <figure
-        class="map"
-        aria-label="Topographic illustration of the three directory layers"
-      >
-        <div class="mapcap">
-          <ScanLine size={14} /> SYSTEM TOPOGRAPHY <span>FIG. 01</span>
-        </div>
-        <div class="terrain"></div>
-        <div class="pin p1">
-          <i></i> FRAMEWORK
-        </div>
-        <div class="pin p2">
-          <i></i> DATA LAYER
-        </div>
-        <div class="pin p3">
-          <i></i> STORAGE
-        </div>
-        <div class="mapfoot">
-          <span>+ &nbsp; BACKEND ATLAS</span>
-          <span>01 / 03</span>
-        </div>
-      </figure>
-    </section>
+    </div>
+  </section>
+  <div class="wrap">
     <div class="journey">
       {journey.map(([n, I], i) => (
         <div>
@@ -161,3 +141,4 @@ const journey = [
     </section>
   </div>
 </Layout>
+<script src="../scripts/hero-terrain.ts"></script>

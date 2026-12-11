@@ -121,8 +121,6 @@ a.line,
 .catrow,
 .feature,
 .choices,
-.mapcap,
-.mapfoot,
 .journey,
 .tech-head,
 .tabs,
@@ -160,7 +158,6 @@ a.line,
 }
 .actions > a,
 .actions > button,
-.theme,
 .close {
   width: 35px;
   height: 38px;
@@ -172,16 +169,43 @@ a.line,
   width: 18px;
 }
 .theme {
-  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
 }
-.theme select {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
+.theme button {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 30px;
+  color: var(--dim);
 }
-.theme:focus-within {
-  outline: 2px solid var(--accent);
+.theme button + button {
+  border-left: 1px solid var(--border);
+}
+.theme button:hover {
+  color: var(--accent);
+}
+.theme button:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 375px) {
+  .bar .brand span {
+    width: 103px;
+  }
+  .bar .actions > a,
+  .bar .actions > button {
+    width: 30px;
+  }
+}
+[data-theme-preference="system"] [data-theme-option="system"],
+[data-theme-preference="light"] [data-theme-option="light"],
+[data-theme-preference="dark"] [data-theme-option="dark"] {
+  color: var(--accent);
+  background: var(--raised);
+  box-shadow: inset 0 -2px var(--accent);
 }
 .mobile,
 .actions > .mobile {
@@ -199,6 +223,19 @@ a.line,
 .skip:focus {
   top: 8px;
 }
+/* Full-bleed decorative terrain sits below the existing content grid. */
+.hero-backdrop {
+  position: relative;
+  isolation: isolate;
+}
+.hero-terrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, #0003, #0007 34%, black 69%);
+}
 .hero {
   position: relative;
   display: grid;
@@ -213,16 +250,11 @@ a.line,
 .eyebrow,
 .meta,
 small,
-.mapcap,
-.mapfoot,
-.pin,
 kbd,
 .count {
   font-family: var(--mono);
 }
-.eyebrow,
-.mapcap,
-.mapfoot {
+.eyebrow {
   font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -317,78 +349,6 @@ kbd {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
-}
-.map {
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  margin: 24px 0 24px 20px;
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--border) 44%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--border) 44%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 44px 44px;
-}
-.terrain {
-  position: absolute;
-  inset: 0;
-  background: url("/atlas-contours.svg") center/cover;
-}
-.mapcap,
-.mapfoot {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  z-index: 1;
-}
-.mapcap {
-  top: 12px;
-}
-.mapcap span,
-.mapfoot span:last-child {
-  margin-left: auto;
-}
-.mapfoot {
-  bottom: 10px;
-}
-.pin {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--accent);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-}
-.pin i {
-  width: 10px;
-  height: 10px;
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  transform: rotate(45deg);
-}
-.pin {
-  background: var(--bg);
-  padding: 4px 6px;
-}
-.p1 {
-  left: 54%;
-  top: 30%;
-}
-.p2 {
-  left: 23%;
-  top: 52%;
-}
-.p3 {
-  left: 61%;
-  top: 74%;
 }
 .journey {
   padding: 18px 0;
@@ -570,7 +530,7 @@ a.line {
   padding-right: 22px;
 }
 input[type="search"],
-select:not(.theme select) {
+select {
   background: var(--surface);
   border: 1px solid var(--control);
   padding: 10px;
@@ -839,15 +799,6 @@ mark {
   .hero h1 {
     font-size: 64px;
   }
-  .map {
-    margin-left: 10px;
-  }
-  .pin {
-    font-size: 8px;
-  }
-  .mapcap span {
-    display: none;
-  }
   .duo {
     grid-template-columns: 1fr 1fr;
   }
@@ -880,6 +831,10 @@ mark {
 @media (max-width: 600px) {
   .hero {
     display: block;
+    padding-bottom: 114px;
+  }
+  .hero-terrain {
+    mask-image: linear-gradient(to bottom, #0004, #0005 63%, black);
   }
   .hero-copy {
     position: relative;
@@ -891,23 +846,6 @@ mark {
   .hero-copy > p {
     max-width: 40ch;
     font-size: 15px;
-  }
-  .map {
-    height: 102px;
-    margin: 0 0 12px;
-  }
-  .terrain {
-    background-position: center 51%;
-  }
-  .mapcap,
-  .mapfoot,
-  .pin.p1,
-  .pin.p3 {
-    display: none;
-  }
-  .p2 {
-    left: 60%;
-    top: 44%;
   }
   .journey {
     padding: 14px 0;

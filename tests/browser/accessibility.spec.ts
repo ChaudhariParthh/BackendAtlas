@@ -3,7 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 test("contrast and accessibility on core layouts", async ({ page }) => {
   for (const theme of ["dark", "light"]) {
     await page.goto("/");
-    await page.getByLabel("Appearance").selectOption(theme);
+    await page
+      .getByRole("button", { name: theme === "light" ? "Day" : "Night" })
+      .click();
     for (const path of [
       "/",
       "/explore/",
