@@ -1,5 +1,10 @@
 import MarkdownIt from "markdown-it";
-type Citation = { title: string; url: string; section: string };
+type Citation = {
+  title: string;
+  url: string;
+  section: string;
+  kind?: "official";
+};
 type Turn = {
   role: "user" | "assistant";
   content: string;
@@ -81,6 +86,19 @@ function close() {
   chip.setAttribute("aria-expanded", "false");
   chip.focus({ preventScroll: true });
 }
+function citationHref(source: Citation) {
+  if (source.kind !== "official")
+    return /^\/(?!\/)[a-z0-9/-]+\/$/.test(source.url) ? source.url : null;
+  if (!/^https:\/\//i.test(source.url)) return null;
+  try {
+    const url = new URL(source.url);
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
 function render() {
   find(".ask-welcome").hidden = turns.length > 0;
   history.replaceChildren();
@@ -109,11 +127,15 @@ function render() {
           ...parts.map((part, j) => {
             if (j % 2 === 0) return document.createTextNode(part);
             const source = turn.sources?.[Number(part.slice(1, -1)) - 1];
-            if (!source || !/^\/(?!\/)[a-z0-9/-]+\/$/.test(source.url))
-              return document.createTextNode(part);
+            const href = source && citationHref(source);
+            if (!href) return document.createTextNode(part);
             const a = document.createElement("a");
-            a.href = source.url;
+            a.href = href;
             a.title = source.title + " · " + source.section;
+            if (source.kind === "official") {
+              a.rel = "noreferrer";
+              a.setAttribute("aria-label", a.title);
+            }
             a.textContent = part;
             return a;
           }),
@@ -157,7 +179,7 @@ function render() {
 }
 async function send(question: string) {
   const value = question.trim();
-  if (!value || running || mode !== "atlas") return;
+  if (!value || running) return;
   const previous = turns
     .slice(-6)
     .filter((t) => !t.failed)
@@ -167,7 +189,8 @@ async function send(question: string) {
   const call = new AbortController();
   running = call;
   input.value = "";
-  status.textContent = "Finding relevant Atlas sources…";
+  status.textContent =
+    mode === "atlas" ? "Finding relevant Atlas sources…" : webMessage;
   controls();
   render();
   save();
@@ -204,7 +227,8 @@ async function send(question: string) {
           if (data.sources) answer.sources = data.sources;
           if (data.delta) {
             answer.content += data.delta;
-            status.textContent = "Generating response…";
+            status.textContent =
+              mode === "atlas" ? "Generating response…" : webMessage;
           }
           if (data.done) completed = true;
         }
@@ -215,7 +239,8 @@ async function send(question: string) {
       reader.releaseLock();
     }
     if (!completed) throw Error("The response was interrupted.");
-    if (running === call) status.textContent = "Response ready.";
+    if (running === call)
+      status.textContent = mode === "atlas" ? "Response ready." : webMessage;
   } catch (e) {
     if (running !== call) return;
     answer.failed = true;
@@ -234,8 +259,8 @@ async function send(question: string) {
   }
 }
 function controls() {
-  find<HTMLButtonElement>('[type="submit"]').disabled =
-    !!running || mode === "web";
+  find<HTMLButtonElement>('[type="submit"]').disabled = !!running;
+  for (const button of modeButtons) button.disabled = !!running;
   find('[data-ask="stop"]').hidden = !running;
 }
 function clear() {
@@ -249,7 +274,7 @@ function clear() {
   input.focus();
 }
 const webMessage =
-  "Web Research is unavailable because no web search provider is configured.";
+  "Live web research is unavailable. Ask AI can answer using general knowledge.";
 for (const b of modeButtons)
   b.onclick = () => {
     mode = b.dataset.mode || "atlas";
@@ -282,9 +307,29 @@ for (const value of suggestions) {
   };
   find(".ask-suggestions").append(button);
 }
-find<HTMLFormElement>("form").onsubmit = (e) => {
+const composer = find<HTMLFormElement>("form");
+let composing = false;
+input.addEventListener("compositionstart", () => {
+  composing = true;
+});
+input.addEventListener("compositionend", () => {
+  composing = false;
+});
+input.addEventListener("keydown", (e) => {
+  if (
+    e.key !== "Enter" ||
+    e.shiftKey ||
+    composing ||
+    e.isComposing ||
+    e.keyCode === 229
+  )
+    return;
   e.preventDefault();
-  void send(input.value);
+  if (!e.repeat && !running && input.value.trim()) composer.requestSubmit();
+});
+composer.onsubmit = (e) => {
+  e.preventDefault();
+  if (!composing) void send(input.value);
 };
 for (const action of ["min", "close"])
   find('[data-ask="' + action + '"]').onclick = close;
