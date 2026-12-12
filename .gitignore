@@ -1,7 +1,39 @@
+# Dependencies and generated site files
 node_modules/
 dist/
 .astro/
+/.vite/
+/.cache/
+/.pagefind/
+/public/pagefind/
+
+# Test output
 playwright-report/
 test-results/
-.env
+coverage/
+playwright/.cache/
 
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+/.claude/settings.local.json
+/.codex/
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*.tsbuildinfo
+/tmp/
