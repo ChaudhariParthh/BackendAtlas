@@ -5,9 +5,14 @@ section: "guides"
 topic: "Database integration"
 tech: ["sqlite"]
 requires: "SQLite 3 CLI"
-version: "SQLite 3"
+version: "SQLite CLI 3.55.0"
 difficulty: "Beginner"
-verified: "2026-12-11"
+verified: "2026-12-12"
+example:
+  versions: SQLite CLI 3.55.0
+  status: unverified
+  checked: "2026-12-12"
+  details: The SQL was tested through Python SQLite 3.37.2, including reopen and readback. The 3.55.0 CLI commands were not run.
 sources: ["https://sqlite.org/quickstart.html"]
 ---
 
@@ -16,7 +21,7 @@ sources: ["https://sqlite.org/quickstart.html"]
 Install the sqlite3 shell from the official download page. Open a terminal in a writable directory. No account or environment variable is required.
 
 ```bash
-sqlite3 atlas.db
+sqlite3 atlas-cli-guide.db
 ```
 
 ## Write and read a record
@@ -29,7 +34,7 @@ SELECT id, title FROM notes;
 
 ## Verify the result
 
-Enter `.quit`, reopen `sqlite3 atlas.db` in the same directory and run the SELECT statement again. The note should still appear.
+Enter `.quit`, reopen `sqlite3 atlas-cli-guide.db` in the same directory and run the SELECT statement again. The note should still appear.
 
 ## Application boundary
 

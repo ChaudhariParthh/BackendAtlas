@@ -18,6 +18,12 @@ export async function catalog() {
       ) ||
       [...t.data.compatible, ...t.data.alternatives].some(
         (id) => !technologyIds.has(id),
+      ) ||
+      Object.keys(t.data.compatibility).some(
+        (id) => !t.data.compatible.includes(id),
+      ) ||
+      Object.keys(t.data.alternativeContext).some(
+        (id) => !t.data.alternatives.includes(id),
       )
     )
       throw Error("Invalid relationship: " + t.id);

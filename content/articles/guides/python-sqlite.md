@@ -5,9 +5,14 @@ section: "guides"
 topic: "Database integration"
 tech: ["sqlite"]
 requires: "Python 3 with sqlite3"
-version: "Python 3"
+version: "Python 3.10.6 with SQLite 3.37.2"
 difficulty: "Beginner"
-verified: "2026-12-11"
+verified: "2026-12-12"
+example:
+  versions: Python 3.10.6 with SQLite 3.37.2
+  status: tested
+  checked: "2026-12-12"
+  details: Ran twice against a disposable file; both runs printed Atlas.
 sources: ["https://docs.python.org/3/library/sqlite3.html"]
 ---
 
@@ -23,7 +28,7 @@ python --version
 
 ```python
 import sqlite3
-with sqlite3.connect('atlas.db') as db:
+with sqlite3.connect('atlas-python-guide.db') as db:
     db.execute('CREATE TABLE IF NOT EXISTS notes (title TEXT UNIQUE)')
     db.execute('INSERT OR IGNORE INTO notes VALUES (?)', ('Atlas',))
     row = db.execute('SELECT title FROM notes WHERE title = ?', ('Atlas',)).fetchone()

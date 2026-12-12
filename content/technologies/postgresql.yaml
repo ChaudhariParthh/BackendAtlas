@@ -8,9 +8,7 @@ feature: Transactions and constraints
 language: SQL
 frameworks: []
 difficulty: Intermediate
-rationale:
-  Install PostgreSQL and start the server. Use a role with database creation privileges for
-  this example.
+rationale: Install PostgreSQL and start the server. Use a role with database creation privileges for this example.
 offerings:
   - name: PostgreSQL engine
     license: PostgreSQL License
@@ -19,6 +17,11 @@ offerings:
     selfHost: "Yes"
     deployment: Self-managed database server
     pricing: No software license fee. Infrastructure costs depend on your deployment.
+    evidence:
+      - claim: "Upstream license or dedication: PostgreSQL License."
+        source: https://www.postgresql.org/about/licence/
+        status: verified
+        checked: "2026-12-12"
   - name: PostgreSQL hosted by Neon
     license: Provider service terms
     openSource: Not applicable
@@ -27,6 +30,16 @@ offerings:
     deployment: Managed database service
     pricing: Free plan with compute, storage and transfer limits. Paid plans charge for usage.
     source: https://neon.com/pricing
+    limitation: Free project compute can be suspended after reaching the monthly compute or data transfer allowance.
+    evidence:
+      - claim: Free and usage-based plans have separate compute, storage and transfer conditions.
+        source: https://neon.com/pricing
+        status: verified
+        checked: "2026-12-12"
+      - claim: Hosted service is governed by the provider terms.
+        source: https://neon.com/terms-of-service
+        status: verified
+        checked: "2026-12-12"
 limitation: Requires a running database server.
 website: https://www.postgresql.org
 docs: https://www.postgresql.org/docs/current/tutorial.html
@@ -36,7 +49,7 @@ sources:
   - https://github.com/postgres/postgres
   - https://neon.com/pricing
   - https://www.postgresql.org/about/licence/
-verified: "2026-12-11"
+verified: "2026-12-12"
 alternatives:
   - sqlite
 compatible:
@@ -45,3 +58,22 @@ compatible:
 logo:
   file: /technology/postgresql.svg
   source: https://github.com/devicons/devicon/tree/master/icons/postgresql
+releases:
+  - version: "19.0"
+    channel: stable
+    evidence:
+      claim: Stable release observed at review time.
+      source: https://www.postgresql.org/support/versioning/
+      status: verified
+      checked: "2026-12-12"
+runtime:
+  claim: The example requires psql and a compatible running database server. Earlier versions were not tested.
+  source: https://www.postgresql.org/docs/19/app-psql.html
+  status: verified
+  checked: "2026-12-12"
+compatibility:
+  sqlalchemy:
+    claim: SQLAlchemy includes a PostgreSQL dialect.
+    source: https://docs.sqlalchemy.org/en/20/dialects/postgresql.html
+    status: verified
+    checked: "2026-12-12"

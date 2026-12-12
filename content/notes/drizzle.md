@@ -1,17 +1,35 @@
 ---
 title: Drizzle quick start
+prerequisites: Node.js 24 and npm
+example:
+  versions: Drizzle ORM 0.45.4; better-sqlite3 12.11.1; Node.js 24.18.0
+  status: tested
+  checked: "2026-12-12"
+  details: The SQLite example inserted one row and read back Atlas.
 ---
 
-Install drizzle-orm in a TypeScript project. Save the table definition in the schema module used by your SQLite driver.
+In an empty project, install Drizzle, save the example as `notes.mjs`, and run `node notes.mjs`. The example prints `Atlas` and discards the in-memory database when it exits.
 
-```typescript
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-export const notes = sqliteTable("notes", {
-  id: integer("id").primaryKey(),
-  title: text("title").notNull(),
-});
+```bash
+npm install --save-exact drizzle-orm@0.45.4 better-sqlite3@12.11.1
 ```
 
-### Configuration and troubleshooting
+```javascript
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-Check that the runtime and installed package match the version in the linked documentation. This example requires no environment variables. Keep deployment credentials in server-side configuration.
+const notes = sqliteTable("notes", { title: text("title").notNull() });
+const client = new Database(":memory:");
+const db = drizzle(client);
+
+try {
+  client.exec("CREATE TABLE notes (title TEXT NOT NULL)");
+  db.insert(notes).values({ title: "Atlas" }).run();
+  console.log(db.select().from(notes).get().title);
+} finally {
+  client.close();
+}
+```
+
+The table mapping does not create the SQL table by itself. Use migrations for a persistent application database.

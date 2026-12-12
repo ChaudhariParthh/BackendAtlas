@@ -17,6 +17,11 @@ offerings:
     selfHost: "Yes"
     deployment: Application library
     pricing: No software license fee. Infrastructure costs depend on your deployment.
+    evidence:
+      - claim: "Upstream license or dedication: MIT."
+        source: https://www.sqlalchemy.org/download.html
+        status: verified
+        checked: "2026-12-12"
 limitation: Session and transaction lifetimes require care.
 website: https://www.sqlalchemy.org
 docs: https://docs.sqlalchemy.org/en/20/tutorial/
@@ -24,7 +29,7 @@ repo: https://github.com/sqlalchemy/sqlalchemy
 sources:
   - https://docs.sqlalchemy.org/en/20/tutorial/
   - https://github.com/sqlalchemy/sqlalchemy
-verified: "2026-12-11"
+verified: "2026-12-12"
 alternatives:
   - prisma
 compatible:
@@ -33,3 +38,24 @@ compatible:
 logo:
   file: /technology/sqlalchemy.svg
   source: https://github.com/devicons/devicon/tree/master/icons/sqlalchemy
+releases:
+  - version: 2.1.10
+    channel: stable
+    evidence:
+      claim: Stable release observed at review time.
+      source: https://docs.sqlalchemy.org/en/21/
+      status: verified
+      checked: "2026-12-12"
+runtime:
+  claim: SQLAlchemy 2.1 requires Python 3.11 or newer. The example uses the separate 2.0 maintenance series.
+  source: https://docs.sqlalchemy.org/en/21/intro.html
+  status: verified
+  checked: "2026-12-12"
+compatibility:
+  sqlite:
+    claim: The SQLite dialect includes Python sqlite3 support.
+    source: https://docs.sqlalchemy.org/en/20/dialects/sqlite.html
+    status: verified
+    checked: "2026-12-12"
+alternativeContext:
+  prisma: Cross-language option for relational data access. Prisma targets JavaScript and TypeScript; SQLAlchemy targets Python.

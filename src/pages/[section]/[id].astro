@@ -40,7 +40,11 @@ const related = [
             <p>
               {d.requires} · {d.version} · {d.difficulty}
             </p>
-            <small>Verified {d.verified}</small>
+            {d.verified && <small>Record reviewed {d.verified}</small>}
+            {d.example && <p>
+              Example baseline: {d.example.versions} · {d.example.status}
+              {d.example.checked && " " + d.example.checked}. {d.example.details}
+            </p>}
           </div>
         )}
         {d.section === "stacks" && (

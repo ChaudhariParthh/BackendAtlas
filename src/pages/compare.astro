@@ -16,7 +16,7 @@ const rows = tech.flatMap((t) =>
     "Self-hosting": o.selfHost,
     Frameworks: t.data.frameworks.join(", ") || "Unknown",
     Difficulty: t.data.difficulty,
-    Limitations: o.source ? o.pricing : t.data.limitation,
+    Limitations: o.limitation ?? (o.source ? "Unknown" : t.data.limitation),
     "Use case": t.data.useCase,
   })),
 );
@@ -54,7 +54,7 @@ const rows = tech.flatMap((t) =>
     history.replaceState(null, "", "?ids=" + ids.join(","));
     const chosen = rows.filter((r) => ids.includes(r.id));
     box.replaceChildren();
-    if (chosen.length < 2) {
+    if (ids.length < 2) {
       box.textContent = "Select at least two technologies to compare.";
       return;
     }

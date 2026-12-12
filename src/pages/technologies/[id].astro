@@ -66,7 +66,7 @@ const related = articles.filter(
       )}
     </div>
     <p class="meta" data-tour="metadata">
-      {d.offerings[0].license} · Self-hosted · Verified {d.verified}
+      {d.offerings[0].license} · Self-hosting: {d.offerings[0].selfHost} · Record reviewed {d.verified}
     </p>
     <nav class="tabs" aria-label="Technology sections">
       {tabs.map((n) => (
@@ -84,6 +84,11 @@ const related = articles.filter(
               <p>{d.useCase}</p>
               <h3>Learning difficulty · {d.difficulty}</h3>
               <p>{d.rationale}</p>
+              <h3>Versions and runtime</h3>
+              {d.releases.length ? d.releases.map(({ version, channel, evidence }) => (
+                <p>{channel === "stable" ? "Stable" : "Prerelease"}: {version} · {evidence.status} {evidence.checked} · <a class="evidence-link" href={evidence.source}>Release source</a></p>
+              )) : <p>Release status unknown.</p>}
+              {d.runtime && <p>{d.runtime.claim} · {d.runtime.status} {d.runtime.checked} · <a class="evidence-link" href={d.runtime.source}>Runtime source</a></p>}
             </>
           ) : i === 1 ? (
             <>
@@ -92,14 +97,21 @@ const related = articles.filter(
               <p>{d.language}</p>
               <h3>Compatible technologies</h3>
               {d.compatible.map((id) => (
-                <a href={"/technologies/" + id + "/"}>
+                <p><a class="evidence-link" href={"/technologies/" + id + "/"}>
                   {tech.find((t) => t.id === id)?.data.name}
-                </a>
+                </a>{d.compatibility[id] ? (
+                  <> · {d.compatibility[id].claim} ({d.compatibility[id].status} {d.compatibility[id].checked}, <a class="evidence-link" href={d.compatibility[id].source}>source</a>)</>
+                ) : " · Integration details unverified"}</p>
               ))}
             </>
           ) : i === 2 ? (
             <>
               <Content />
+              {note.data.prerequisites && <p>Prerequisites: {note.data.prerequisites}</p>}
+              {note.data.example && <p>
+                Example baseline: {note.data.example.versions} · {note.data.example.status}
+                {note.data.example.checked && " " + note.data.example.checked}. {note.data.example.details}
+              </p>}
               {related.map((a) => (
                 <a class="line" href={"/" + a.id + "/"}>
                   {a.data.title} ↗
@@ -122,11 +134,13 @@ const related = articles.filter(
                 </p>
                 <p>
                   {o.pricing}{" "}
-                  {o.source && <a href={o.source}>Provider terms</a>}
+                  {o.source && <a class="evidence-link" href={o.source}>Provider pricing</a>}
                 </p>
                 <p>
                   Free tier: {o.freeTier}. Self-hosting: {o.selfHost}.
                 </p>
+                {o.limitation && <p>Limitation: {o.limitation}</p>}
+                {o.evidence.map((e) => <p>{e.claim} · {e.status} {e.checked} · <a class="evidence-link" href={e.source}>Source</a></p>)}
               </>
             ))
           ) : i === 5 ? (
@@ -138,9 +152,9 @@ const related = articles.filter(
             </>
           ) : (
             d.alternatives.map((id) => (
-              <a class="line" href={"/technologies/" + id + "/"}>
+              <div><a class="line" href={"/technologies/" + id + "/"}>
                 {tech.find((t) => t.id === id)?.data.name} ↗
-              </a>
+              </a>{d.alternativeContext[id] && <p>{d.alternativeContext[id]}</p>}</div>
             ))
           )}
         </section>
@@ -200,3 +214,7 @@ const related = articles.filter(
     };
   });
 </script>
+
+<style>
+  .evidence-link { text-decoration: underline; }
+</style>

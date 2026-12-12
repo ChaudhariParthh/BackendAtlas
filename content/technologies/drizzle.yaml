@@ -8,9 +8,7 @@ feature: Typed queries and schema definitions
 language: TypeScript
 frameworks: []
 difficulty: Intermediate
-rationale:
-  Install drizzle-orm in a TypeScript project. Save the table definition in the schema module
-  used by your SQLite driver.
+rationale: Install drizzle-orm in a TypeScript project. Save the table definition in the schema module used by your SQLite driver.
 offerings:
   - name: Drizzle library
     license: Apache-2.0
@@ -19,6 +17,11 @@ offerings:
     selfHost: "Yes"
     deployment: Application library
     pricing: No software license fee. Infrastructure costs depend on your deployment.
+    evidence:
+      - claim: "Upstream license or dedication: Apache-2.0."
+        source: https://github.com/drizzle-team/drizzle-orm/blob/main/LICENSE
+        status: verified
+        checked: "2026-12-12"
 limitation: Driver configuration depends on the database.
 website: https://orm.drizzle.team
 docs: https://orm.drizzle.team/docs/overview
@@ -26,8 +29,34 @@ repo: https://github.com/drizzle-team/drizzle-orm
 sources:
   - https://orm.drizzle.team/docs/overview
   - https://github.com/drizzle-team/drizzle-orm
-verified: "2026-12-11"
+verified: "2026-12-12"
 alternatives:
   - prisma
 compatible:
   - sqlite
+releases:
+  - version: 0.45.4
+    channel: stable
+    evidence:
+      claim: Stable release observed at review time.
+      source: https://github.com/drizzle-team/drizzle-orm/releases
+      status: verified
+      checked: "2026-12-12"
+  - version: 1.0.0-rc.6
+    channel: prerelease
+    evidence:
+      claim: Upstream marks this as a release candidate.
+      source: https://github.com/drizzle-team/drizzle-orm/releases
+      status: verified
+      checked: "2026-12-12"
+runtime:
+  claim: Runtime requirements depend on the chosen driver. The stable example uses Node.js with better-sqlite3.
+  source: https://orm.drizzle.team/docs/sqlite/get-started-sqlite
+  status: verified
+  checked: "2026-12-12"
+compatibility:
+  sqlite:
+    claim: The pinned stable example uses the better-sqlite3 driver.
+    source: https://orm.drizzle.team/docs/sqlite/get-started-sqlite
+    status: verified
+    checked: "2026-12-12"

@@ -18,6 +18,11 @@ offerings:
     selfHost: "Yes"
     deployment: Application library
     pricing: No software license fee. Infrastructure costs depend on your deployment.
+    evidence:
+      - claim: "Upstream license or dedication: MIT."
+        source: https://github.com/expressjs/express/blob/master/LICENSE
+        status: verified
+        checked: "2026-12-12"
 limitation: Validation requires an explicit application choice.
 website: https://expressjs.com
 docs: https://expressjs.com/en/starter/hello-world.html
@@ -25,7 +30,7 @@ repo: https://github.com/expressjs/express
 sources:
   - https://expressjs.com/en/starter/hello-world.html
   - https://github.com/expressjs/express
-verified: "2026-12-11"
+verified: "2026-12-12"
 alternatives:
   - fastify
 compatible:
@@ -34,3 +39,16 @@ compatible:
 logo:
   file: /technology/express.svg
   source: https://github.com/devicons/devicon/tree/master/icons/express
+releases:
+  - version: 5.3.0
+    channel: stable
+    evidence:
+      claim: Stable release observed at review time.
+      source: https://github.com/expressjs/express/releases/tag/v5.3.0
+      status: verified
+      checked: "2026-12-12"
+runtime:
+  claim: Node.js 18+ is the Express 5 minimum; choose a supported Node.js release.
+  source: https://expressjs.com/en/guide/migrating-5/
+  status: verified
+  checked: "2026-12-12"

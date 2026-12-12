@@ -8,9 +8,7 @@ feature: Generated client and migrations
 language: TypeScript
 frameworks: []
 difficulty: Intermediate
-rationale:
-  Follow the SQLite quickstart for your Prisma version to install the CLI and configure a
-  local schema. Check the installed version before generating a client.
+rationale: The pinned SQLite example requires a compatible Node.js runtime, generated client and driver adapter.
 offerings:
   - name: Prisma library
     license: Apache-2.0
@@ -19,6 +17,11 @@ offerings:
     selfHost: "Yes"
     deployment: Application library
     pricing: No software license fee. Infrastructure costs depend on your deployment.
+    evidence:
+      - claim: "Upstream license or dedication: Apache-2.0."
+        source: https://github.com/prisma/prisma/blob/main/LICENSE
+        status: verified
+        checked: "2026-12-12"
 limitation: Client generation follows schema changes.
 website: https://www.prisma.io
 docs: https://www.prisma.io/docs/orm
@@ -26,12 +29,44 @@ repo: https://github.com/prisma/prisma
 sources:
   - https://www.prisma.io/docs/orm
   - https://github.com/prisma/prisma
-verified: "2026-12-11"
+verified: "2026-12-12"
 alternatives:
   - drizzle
 compatible:
   - postgresql
+  - sqlite
 
 logo:
   file: /technology/prisma.svg
   source: https://github.com/devicons/devicon/tree/master/icons/prisma
+releases:
+  - version: 7.10.1
+    channel: stable
+    evidence:
+      claim: Stable release observed at review time.
+      source: https://www.prisma.io/docs/orm/release-status
+      status: verified
+      checked: "2026-12-12"
+  - version: 8.0.0-rc.28
+    channel: prerelease
+    evidence:
+      claim: Prisma ORM 8 PostgreSQL library release candidate; the CLI has a separate version.
+      source: https://www.prisma.io/docs/orm/release-status
+      status: verified
+      checked: "2026-12-12"
+runtime:
+  claim: Prisma ORM 7 supports Node.js 20.19+, 22.12+ or 24+ in those release lines and TypeScript 5.4+.
+  source: https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7
+  status: verified
+  checked: "2026-12-12"
+compatibility:
+  sqlite:
+    claim: Prisma ORM 7 supports SQLite with an adapter.
+    source: https://www.prisma.io/docs/v7/prisma-orm/quickstart/sqlite
+    status: verified
+    checked: "2026-12-12"
+  postgresql:
+    claim: Prisma ORM 7 supports PostgreSQL with a PostgreSQL adapter.
+    source: https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/postgresql
+    status: verified
+    checked: "2026-12-12"

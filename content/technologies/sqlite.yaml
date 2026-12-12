@@ -17,6 +17,11 @@ offerings:
     selfHost: "Yes"
     deployment: Embedded
     pricing: No software license fee. Infrastructure costs depend on your deployment.
+    evidence:
+      - claim: "Upstream license or dedication: Public domain."
+        source: https://sqlite.org/copyright.html
+        status: verified
+        checked: "2026-12-12"
 limitation: Concurrent writers take turns.
 website: https://sqlite.org
 docs: https://sqlite.org/quickstart.html
@@ -24,7 +29,7 @@ repo: https://github.com/sqlite/sqlite
 sources:
   - https://sqlite.org/quickstart.html
   - https://github.com/sqlite/sqlite
-verified: "2026-12-11"
+verified: "2026-12-12"
 alternatives:
   - postgresql
 compatible:
@@ -33,3 +38,22 @@ compatible:
 logo:
   file: /technology/sqlite.svg
   source: https://github.com/devicons/devicon/tree/master/icons/sqlite
+releases:
+  - version: 3.55.0
+    channel: stable
+    evidence:
+      claim: Stable release observed at review time.
+      source: https://sqlite.org/releaselog/3_55_0.html
+      status: verified
+      checked: "2026-12-12"
+runtime:
+  claim: Use a SQLite 3 shell or a driver. The engine version bundled with a driver can differ from the standalone release.
+  source: https://sqlite.org/quickstart.html
+  status: verified
+  checked: "2026-12-12"
+compatibility:
+  sqlalchemy:
+    claim: SQLAlchemy includes a SQLite dialect.
+    source: https://docs.sqlalchemy.org/en/20/dialects/sqlite.html
+    status: verified
+    checked: "2026-12-12"

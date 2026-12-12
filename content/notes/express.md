@@ -1,14 +1,24 @@
 ---
 title: Express quick start
+prerequisites: Node.js 24 and npm
+example:
+  versions: Express 5.3.0; Node.js 24.18.0
+  status: tested
+  checked: "2026-12-12"
+  details: The server returned HTTP 200 with ok=true on /health.
 ---
 
-Install a supported Node.js release. Run the example in an empty project and visit localhost:3000.
+In an empty project, install the pinned dependency and save the JavaScript as `server.cjs`. Start it with `node server.cjs`, then visit `http://127.0.0.1:3000/health` to see `{"ok":true}`.
 
 ```bash
-npm install express
-node -e "const app=require('express')();app.get('/',(req,res)=>res.json({ok:true}));app.listen(3000,'127.0.0.1')"
+npm install --save-exact express@5.3.0
 ```
 
-### Configuration and troubleshooting
+```javascript
+const express = require("express");
+const app = express();
+app.get("/health", (_request, response) => response.json({ ok: true }));
+app.listen(3000, "127.0.0.1");
+```
 
-Check that the runtime and installed package match the version in the linked documentation. This example requires no environment variables. Keep deployment credentials in server-side configuration.
+If port 3000 is occupied, stop the other local server or update both the bind port and the request URL.

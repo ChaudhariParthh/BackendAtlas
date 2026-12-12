@@ -5,12 +5,17 @@ section: guides
 topic: Database integration
 tech: [postgresql]
 requires: PostgreSQL server, an application role and the psql client
-version: PostgreSQL with the psql client
+version: PostgreSQL and psql 19.0 (reference baseline, unverified on a live server)
 difficulty: Intermediate
-verified: '2026-12-11'
+verified: "2026-12-12"
+example:
+  versions: PostgreSQL and psql 19.0
+  status: unverified
+  checked: "2026-12-12"
+  details: Reviewed against the PostgreSQL 19 documentation. No local PostgreSQL server or psql binary was available.
 sources:
-  - https://www.postgresql.org/docs/current/app-psql.html
-  - https://www.postgresql.org/docs/current/libpq-envars.html
+  - https://www.postgresql.org/docs/19/app-psql.html
+  - https://www.postgresql.org/docs/19/libpq-envars.html
 ---
 
 ## Prepare the connection

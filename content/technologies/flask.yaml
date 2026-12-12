@@ -9,9 +9,7 @@ language: Python
 frameworks:
   - Flask
 difficulty: Intermediate
-rationale:
-  Create a virtual environment, install Flask, save the example as app.py and run flask run
-  locally.
+rationale: Create a virtual environment, install Flask, save the example as app.py and run flask run locally.
 offerings:
   - name: Flask library
     license: BSD-3-Clause
@@ -20,6 +18,11 @@ offerings:
     selfHost: "Yes"
     deployment: Application library
     pricing: No software license fee. Infrastructure costs depend on your deployment.
+    evidence:
+      - claim: "Upstream license or dedication: BSD-3-Clause."
+        source: https://github.com/pallets/flask/blob/main/LICENSE.txt
+        status: verified
+        checked: "2026-12-12"
 limitation: Production serving requires a WSGI server.
 website: https://flask.palletsprojects.com
 docs: https://flask.palletsprojects.com/en/stable/quickstart/
@@ -27,7 +30,8 @@ repo: https://github.com/pallets/flask
 sources:
   - https://flask.palletsprojects.com/en/stable/quickstart/
   - https://github.com/pallets/flask
-verified: "2026-12-11"
+  - https://flask.palletsprojects.com/en/stable/deploying/
+verified: "2026-12-12"
 alternatives:
   - express
 compatible:
@@ -36,3 +40,18 @@ compatible:
 logo:
   file: /technology/flask.svg
   source: https://github.com/devicons/devicon/tree/master/icons/flask
+releases:
+  - version: 3.1.3
+    channel: stable
+    evidence:
+      claim: Stable release observed at review time.
+      source: https://github.com/pallets/flask/releases/tag/3.1.3
+      status: verified
+      checked: "2026-12-12"
+runtime:
+  claim: Flask 3.1 supports Python 3.9 and newer.
+  source: https://flask.palletsprojects.com/en/stable/installation/
+  status: verified
+  checked: "2026-12-12"
+alternativeContext:
+  express: Cross-language option for HTTP services. Express runs on Node.js; Flask runs on Python with a WSGI server.

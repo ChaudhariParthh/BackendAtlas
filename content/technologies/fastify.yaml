@@ -18,6 +18,11 @@ offerings:
     selfHost: "Yes"
     deployment: Application library
     pricing: No software license fee. Infrastructure costs depend on your deployment.
+    evidence:
+      - claim: "Upstream license or dedication: MIT."
+        source: https://github.com/fastify/fastify/blob/main/LICENSE
+        status: verified
+        checked: "2026-12-12"
 limitation: Plugin registration order matters.
 website: https://fastify.dev
 docs: https://fastify.dev/docs/latest/Guides/Getting-Started/
@@ -25,7 +30,7 @@ repo: https://github.com/fastify/fastify
 sources:
   - https://fastify.dev/docs/latest/Guides/Getting-Started/
   - https://github.com/fastify/fastify
-verified: "2026-12-11"
+verified: "2026-12-12"
 alternatives:
   - express
 compatible:
@@ -34,3 +39,16 @@ compatible:
 logo:
   file: /technology/fastify.svg
   source: https://github.com/devicons/devicon/tree/master/icons/fastify
+releases:
+  - version: 5.12.9
+    channel: stable
+    evidence:
+      claim: Stable release observed at review time.
+      source: https://github.com/fastify/fastify/releases/tag/v5.12.9
+      status: verified
+      checked: "2026-12-12"
+runtime:
+  claim: Node.js 20+ is the Fastify 5 minimum; choose a supported Node.js release.
+  source: https://fastify.dev/docs/latest/Guides/Migration-Guide-V5/
+  status: verified
+  checked: "2026-12-12"

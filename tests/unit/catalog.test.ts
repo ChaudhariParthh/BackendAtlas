@@ -35,5 +35,20 @@ test.each(tech)(
     expect(existsSync("content/notes/" + t.id + ".md")).toBe(true);
     expect(t.sources).toContain(t.docs);
     expect(Date.parse(t.verified)).toBeLessThanOrEqual(Date.now() + 86400000);
+    expect(
+      t.releases.filter(
+        (release: { channel: string }) => release.channel === "stable",
+      ),
+    ).toHaveLength(1);
+    expect(
+      Object.keys(t.compatibility ?? {}).every((id) =>
+        t.compatible.includes(id),
+      ),
+    ).toBe(true);
+    expect(
+      t.offerings.every(
+        (offering: { evidence: unknown[] }) => offering.evidence.length > 0,
+      ),
+    ).toBe(true);
   },
 );
