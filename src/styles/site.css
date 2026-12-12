@@ -228,13 +228,65 @@ a.line,
   position: relative;
   isolation: isolate;
 }
-.hero-terrain {
+.terrain-field, .hero-terrain, .terrain-field::before, .terrain-field::after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  mask-image: linear-gradient(to right, #0003, #0007 34%, black 69%);
+}
+.terrain-field {
+  overflow: hidden;
+  --terrain-veil: linear-gradient(to right, color-mix(in srgb, var(--bg) 87%, transparent),
+    color-mix(in srgb, var(--bg) 73%, transparent) 32%, transparent 67%);
+}
+.terrain-field::after {
+  content: "";
+  background: var(--terrain-veil);
+}
+.terrain-field::before {
+  content: "";
+  background: var(--muted);
+  mask: var(--terrain-still) center / cover no-repeat;
+}
+[data-terrain-ready] .terrain-field::before { display: none; }
+.hero-backdrop:not([data-terrain-ready]) .hero-terrain { visibility: hidden; }
+.terrain-control {
+  position: absolute;
+  left: max(16px, calc((100% - 1400px) / 2 + 16px));
+  bottom: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+.terrain-control::before {
+  content: "";
+  position: absolute;
+  inset: -9px -11px -11px;
+}
+.terrain-control svg { width: 13px; height: 13px; }
+.terrain-control:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.terrain-control:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.terrain-control[hidden], .terrain-control svg:last-child,
+.terrain-control[data-paused="true"] svg:first-child { display: none; }
+.terrain-control[data-paused="true"] svg:last-child {
+  display: block;
 }
 .hero {
   position: relative;
@@ -833,8 +885,9 @@ mark {
     display: block;
     padding-bottom: 114px;
   }
-  .hero-terrain {
-    mask-image: linear-gradient(to bottom, #0004, #0005 63%, black);
+  .terrain-field {
+    --terrain-veil: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent),
+      color-mix(in srgb, var(--bg) 53%, transparent) 60%, transparent);
   }
   .hero-copy {
     position: relative;

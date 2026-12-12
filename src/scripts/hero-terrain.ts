@@ -1,136 +1,272 @@
-const canvas = document.querySelector<HTMLCanvasElement>(".hero-terrain");
-const context = canvas?.getContext("2d");
+import { terrain } from "../lib/terrain";
+import { createField } from "./terrain-field";
 
-if (canvas && context) mountTerrain(canvas, context);
+function mount(host: HTMLElement) {
+  const canvas = host.querySelector<HTMLCanvasElement>("canvas")!;
+  const button = host.querySelector<HTMLButtonElement>(
+    "[data-terrain-control]",
+  )!;
+  const events = new AbortController();
+  const { signal } = events;
+  let userPaused = false;
+  let paused = false;
+  let elapsed = 0,
+    paintedElapsed = 0,
+    started: number | undefined,
+    frame = 0;
+  let width = 0,
+    height = 0,
+    slowFrames = 0,
+    lastFrame = 0;
+  let visible = false,
+    coarse = false,
+    ready = false;
+  let draw: ReturnType<typeof createField> | undefined;
+  let ctx: CanvasRenderingContext2D | null = null;
+  let muted = "",
+    accent = "",
+    day = false;
+  let resizeObserver: ResizeObserver | undefined;
+  let intersection: IntersectionObserver | undefined;
+  let theme: MutationObserver | undefined;
+  let resolution: MediaQueryList | undefined;
 
-function mountTerrain(
-  canvas: HTMLCanvasElement,
-  context: CanvasRenderingContext2D,
-) {
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const theme = document.documentElement;
-  const cycle = 6000;
-  let width = 0;
-  let height = 0;
-  let visible = false;
-  let frame = 0;
-  let previousTime: number | undefined;
-  let elapsed = 1600;
-  let accent = "";
-  let muted = "";
-  let light = false;
-
-  function draw(time: number, moving: boolean) {
-    context.clearRect(0, 0, width, height);
-    context.globalAlpha = light ? 0.34 : 0.5;
-    const phase = (time / cycle) * Math.PI * 2;
-    const spacing = width < 600 ? 10 : 12;
-    const columns = Math.max(44, Math.ceil(width / 18));
-    const rows = Math.ceil(height / spacing);
-    const amplitude = Math.min(54, width * 0.072);
-    const contours = new Path2D();
-
-    // Warp horizontally flowing rows in two dimensions. The secondary
-    // waves squeeze adjacent rows together into moving ridges.
-    for (let row = -9; row <= rows + 9; row++) {
-      const baseline = row * spacing;
-      const latitude = baseline / height;
-      for (let col = 0; col <= columns; col++) {
-        const u = col / columns;
-        const x = u * width;
-        const main = Math.sin(u * 15.3 + latitude * 2.3 - phase);
-        const fold = Math.sin(u * 20.2 - latitude * 6.8 + phase);
-        const drift = Math.sin(u * 8.8 + latitude * 5 + phase);
-        const y = baseline + amplitude * (main + 0.48 * fold + 0.32 * drift);
-        if (col === 0) contours.moveTo(x, y);
-        else contours.lineTo(x, y);
-      }
-    }
-    context.lineWidth = 0.95;
-    context.strokeStyle = moving ? travelingLight(time) : muted;
-    context.stroke(contours);
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    if (started !== undefined) elapsed = paintedElapsed;
+    started = undefined;
+    lastFrame = 0;
   }
 
-  function travelingLight(time: number) {
-    // The gradient coordinate is x/width + .49 * y/height. Extend
-    // it past both ends so each band enters and exits without a jump.
-    const directionY = (width * 0.49) / height;
-    const scale = width / (1 + directionY ** 2);
-    const start = -0.4 * scale;
-    const end = 1.89 * scale;
-    const gradient = context.createLinearGradient(
-      start,
-      start * directionY,
-      end,
-      end * directionY,
-    );
-    gradient.addColorStop(0, muted);
-    gradient.addColorStop(1, muted);
-    for (const offset of [0, 0.5]) {
-      const center = (((time / cycle + offset) % 1) * 1.97 + 0.16) / 2.29;
-      gradient.addColorStop(center - 0.06, muted);
-      gradient.addColorStop(center - 0.018, muted);
-      gradient.addColorStop(center, accent);
-      gradient.addColorStop(center + 0.022, muted);
-      gradient.addColorStop(center + 0.06, muted);
+  function dispose() {
+    stop();
+    events.abort();
+    resizeObserver?.disconnect();
+    intersection?.disconnect();
+    theme?.disconnect();
+    resolution?.removeEventListener("change", watchDpr);
+    button.hidden = true;
+    delete host.dataset.terrainReady;
+  }
+
+  function fail() {
+    if (signal.aborted) return;
+    dispose();
+    if (import.meta.env.DEV)
+      console.warn("Atlas terrain is using its static contour frame.");
+  }
+
+  function paint(now: number) {
+    if (!draw || !ctx || signal.aborted) return;
+    try {
+      paintedElapsed =
+        (elapsed + (started === undefined ? 0 : Math.max(0, now - started))) %
+        terrain.period;
+      draw(ctx, paintedElapsed, muted, accent, day);
+      if (!ready) {
+        ready = true;
+        host.dataset.terrainReady = "";
+        button.hidden = false;
+      }
+    } catch {
+      fail();
     }
-    return gradient;
   }
 
   function tick(now: number) {
-    if (previousTime !== undefined)
-      elapsed = (elapsed + now - previousTime) % cycle;
-    previousTime = now;
-    draw(elapsed, true);
-    frame = requestAnimationFrame(tick);
-  }
-
-  function update() {
-    cancelAnimationFrame(frame);
     frame = 0;
-    previousTime = undefined;
-    if (!visible || document.hidden || !width || !height) return;
-    if (motion.matches) draw(1600, false);
-    else frame = requestAnimationFrame(tick);
+    if (signal.aborted || started === undefined) return;
+    if (!coarse && lastFrame) {
+      slowFrames =
+        now - lastFrame > 23 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames >= 18) {
+        coarse = true;
+        resize(true);
+      }
+    }
+    lastFrame = now;
+    paint(now);
+    if (!signal.aborted) frame = requestAnimationFrame(tick);
   }
 
-  function readPalette() {
+  function schedule() {
+    if (signal.aborted) return;
+    if (!draw || !visible || document.hidden || paused) {
+      stop();
+      if (visible && !document.hidden) paint(performance.now());
+    } else if (started === undefined) {
+      started = performance.now();
+      paint(started);
+      if (!signal.aborted) frame = requestAnimationFrame(tick);
+    }
+  }
+
+  function palette() {
     const styles = getComputedStyle(canvas);
+    muted = styles.getPropertyValue("--muted").trim();
     accent = styles.getPropertyValue("--accent").trim();
-    light = theme.dataset.theme === "light";
-    const contour = styles.getPropertyValue("--muted").trim();
-    muted = light ? contour : `color-mix(in srgb, ${contour} 65%, transparent)`;
+    day = document.documentElement.dataset.theme === "light";
+    if (visible && !document.hidden) paint(performance.now());
   }
 
-  new ResizeObserver(([entry]) => {
-    ({ width, height } = entry.contentRect);
-    if (!width || !height) return;
-    const scale = Math.min(
-      devicePixelRatio || 1,
-      1,
-      Math.sqrt(300_000 / (width * height)),
+  function resize(force = false) {
+    if (!ctx || signal.aborted) return;
+    try {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        draw = undefined;
+        schedule();
+        return;
+      }
+      const nativeDpr = Math.min(window.devicePixelRatio || 1, terrain.maxDpr);
+      const dpr = Math.min(
+        coarse ? Math.max(Math.min(1, nativeDpr), nativeDpr * 0.8) : nativeDpr,
+        Math.sqrt(terrain.maxPixels / (rect.width * rect.height)),
+      );
+      const bw = Math.max(1, Math.round(rect.width * dpr));
+      const bh = Math.max(1, Math.round(rect.height * dpr));
+      if (
+        !force &&
+        draw &&
+        width === rect.width &&
+        height === rect.height &&
+        canvas.width === bw &&
+        canvas.height === bh
+      )
+        return;
+      width = rect.width;
+      height = rect.height;
+      draw = createField(width, height, bw, bh, coarse);
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      if (visible && !document.hidden) paint(performance.now());
+      schedule();
+    } catch {
+      fail();
+    }
+  }
+
+  function watchDpr() {
+    resolution?.removeEventListener("change", watchDpr);
+    resolution = matchMedia(
+      `(resolution: ${window.devicePixelRatio || 1}dppx)`,
     );
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    context.setTransform(
-      canvas.width / width,
-      0,
-      0,
-      canvas.height / height,
-      0,
-      0,
+    resolution.addEventListener("change", watchDpr, { once: true });
+    resize();
+  }
+
+  function viewport() {
+    const rect = host.getBoundingClientRect();
+    visible = rect.bottom > 0 && rect.top < innerHeight;
+    schedule();
+  }
+
+  function syncPlayback() {
+    paused = userPaused;
+    const label = paused
+      ? "Resume terrain animation"
+      : "Pause terrain animation";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.dataset.paused = String(paused);
+    schedule();
+  }
+
+  try {
+    ctx = canvas.getContext("2d");
+    if (!ctx || typeof requestAnimationFrame !== "function") {
+      fail();
+      return dispose;
+    }
+    palette();
+    syncPlayback();
+    viewport();
+    watchDpr();
+    if (signal.aborted) return dispose;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => resize());
+      resizeObserver.observe(canvas);
+    }
+    window.addEventListener(
+      "resize",
+      () => {
+        resize();
+        viewport();
+      },
+      { signal },
     );
-    update();
-  }).observe(canvas);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    update();
-  }).observe(canvas);
-  new MutationObserver(() => {
-    readPalette();
-    update();
-  }).observe(theme, { attributes: true, attributeFilter: ["data-theme"] });
-  motion.addEventListener("change", update);
-  document.addEventListener("visibilitychange", update);
-  readPalette();
+    if (typeof IntersectionObserver !== "undefined") {
+      intersection = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        schedule();
+      });
+      intersection.observe(host);
+    } else
+      window.addEventListener("scroll", viewport, { passive: true, signal });
+    theme = new MutationObserver(palette);
+    theme.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    button.addEventListener(
+      "click",
+      () => {
+        userPaused = !userPaused;
+        syncPlayback();
+      },
+      { signal },
+    );
+    canvas.addEventListener("contextlost", fail, { signal });
+    document.addEventListener("visibilitychange", schedule, { signal });
+    window.addEventListener("pagehide", stop, { signal });
+    window.addEventListener(
+      "pageshow",
+      (event) => {
+        if (event.persisted) {
+          // Back/Forward can restore this controller without running mount again.
+          userPaused = false;
+          syncPlayback();
+        }
+        resize();
+        viewport();
+      },
+      { signal },
+    );
+  } catch {
+    fail();
+  }
+  return dispose;
 }
+
+let host: HTMLElement | null = null;
+let unmount: (() => void) | undefined;
+const lifecycle = new AbortController();
+function release() {
+  unmount?.();
+  unmount = undefined;
+  host = null;
+}
+function initialize() {
+  const next = document.querySelector<HTMLElement>(".hero-backdrop");
+  if (next === host) return;
+  release();
+  host = next;
+  if (host) unmount = mount(host);
+}
+const options = { signal: lifecycle.signal };
+window.addEventListener("pageshow", initialize, options);
+window.addEventListener(
+  "pagehide",
+  (event) => {
+    if (!event.persisted) release();
+  },
+  options,
+);
+document.addEventListener("astro:page-load", initialize, options);
+document.addEventListener("astro:before-swap", release, options);
+initialize();
+import.meta.hot?.dispose(() => {
+  lifecycle.abort();
+  release();
+});

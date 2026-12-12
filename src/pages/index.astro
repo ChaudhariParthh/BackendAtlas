@@ -12,6 +12,8 @@ import {
   Waypoints,
   Hammer,
   Compass,
+  Pause,
+  Play,
 } from "lucide-astro";
 const { tech, articles } = await catalog();
 const featured = ["postgresql", "sqlite", "express"].map((id) =>
@@ -28,7 +30,13 @@ const journey = [
 
 <Layout>
   <section class="hero-backdrop">
-    <canvas class="hero-terrain" aria-hidden="true"></canvas>
+    <div class="terrain-field" aria-hidden="true" style="--terrain-still: url('/atlas-contours.svg')">
+      <canvas class="hero-terrain"></canvas>
+    </div>
+    <button class="terrain-control" type="button" data-terrain-control hidden
+      aria-label="Pause terrain animation" title="Pause terrain animation">
+      <Pause size={14} aria-hidden="true" /><Play size={14} aria-hidden="true" />
+    </button>
     <div class="wrap hero">
       <div class="hero-copy">
         <div class="eyebrow">
