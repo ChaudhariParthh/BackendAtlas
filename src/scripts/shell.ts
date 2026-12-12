@@ -130,22 +130,44 @@ document.querySelector("#search")!.addEventListener("keydown", (e) => {
     ].focus();
 });
 const nav = document.querySelector<HTMLElement>("nav.desktop")!,
-  indicator = nav.querySelector<HTMLElement>("i")!;
-function position(a: HTMLElement | null) {
-  indicator.style.opacity = a ? "1" : "0";
-  if (a) {
-    indicator.style.width = a.offsetWidth + "px";
-    indicator.style.transform = "translateX(" + a.offsetLeft + "px)";
-  }
+  indicator = nav.querySelector<HTMLElement>(".indicator")!;
+function position(link: HTMLElement | null) {
+  indicator.style.width = (link?.offsetWidth ?? 0) + "px";
+  indicator.style.transform = "translateX(" + (link?.offsetLeft ?? 0) + "px)";
 }
-const reset = () => position(nav.querySelector("[aria-current]"));
+let hovered: HTMLAnchorElement | null = null;
+let selected: HTMLAnchorElement | null = null;
+const reset = () => position(
+  selected ?? hovered ?? nav.querySelector("a:focus-visible") ?? nav.querySelector("[aria-current]"),
+);
 reset();
 document.fonts.ready.then(reset);
 window.addEventListener("resize", reset);
-nav.onmouseleave = reset;
-nav.addEventListener("focusout", reset);
-nav.querySelectorAll("a").forEach((a) => {
-  a.onmouseenter = a.onfocus = () => position(a);
+window.addEventListener("pageshow", () => {
+  hovered = selected = null;
+  reset();
+});
+const clearHover = () => {
+  hovered = null;
+  reset();
+};
+nav.addEventListener("pointerleave", clearHover);
+nav.addEventListener("pointercancel", clearHover);
+nav.addEventListener("focusin", reset);
+nav.addEventListener("focusout", () => queueMicrotask(reset));
+nav.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse" || !matchMedia("(hover: hover) and (pointer: fine)").matches)
+      return;
+    hovered = link;
+    reset();
+  });
+  link.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    selected = link;
+    reset();
+  });
 });
 document.querySelectorAll("pre").forEach((pre) => {
   const btn = document.createElement("button");
