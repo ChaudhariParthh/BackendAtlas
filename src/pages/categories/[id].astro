@@ -21,7 +21,7 @@ const rows = (await catalog()).tech.filter((t) => t.data.category === c.id);
       description={c.data.description}
     />
     {rows.map((t) => (
-      <a class="line" href={"/technologies/" + t.id + "/"}>
+      <a class="line" data-tour="category-entry" href={"/technologies/" + t.id + "/"}>
         <strong>{t.data.name}</strong>
         <span>{t.data.summary}</span>↗
       </a>

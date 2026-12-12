@@ -1,0 +1,202 @@
+---
+import {
+  Compass,
+  Layers,
+  Zap,
+  Check,
+  X,
+  RotateCcw,
+  ArrowRight,
+  List,
+  Database,
+  BookOpen,
+  Search,
+  Sun,
+  Github,
+  Columns2,
+  SlidersHorizontal,
+} from "lucide-astro";
+import "../styles/tour.css";
+---
+
+<dialog id="atlas-tour" aria-labelledby="tour-title">
+  <div class="tour-ring" aria-hidden="true"></div>
+  <section class="tour-card">
+    <button
+      type="button"
+      class="tour-x"
+      data-action="close"
+      aria-label="Close tour"
+    >
+      <X size={17} />
+    </button>
+    <div data-view="welcome">
+      <img src="/brand/symbol-dark.svg" class="tour-logo dark-logo" alt="" />
+      <img src="/brand/symbol-light.svg" class="tour-logo light-logo" alt="" />
+      <h2>
+        Welcome to <em>BackendAtlas</em>
+      </h2>
+      <p>
+        Your field guide to backend technologies, comparisons, integration
+        guides, stacks and core engineering concepts.
+      </p>
+      <p>Choose a tour to discover what’s here and where to start.</p>
+      <fieldset class="tour-options">
+        <legend class="sr-only">Choose a tour</legend>
+        {(
+          [
+            [
+              "Essential",
+              Zap,
+              "2–3 min",
+              "A quick introduction to the main sections.",
+            ],
+            [
+              "Extended",
+              Layers,
+              "5–7 min",
+              "Explore filters, profiles and working examples.",
+            ],
+          ] as const
+        ).map(([mode, Icon, time, description]) => (
+          <label>
+            <input
+              type="radio"
+              name="tour-mode"
+              value={mode}
+              checked={mode === "Essential"}
+            />
+            <span>
+              <Icon size={19} />
+              <small>{time}</small>
+            </span>
+            <strong>{mode} Tour</strong>
+            <p>{description}</p>
+          </label>
+        ))}
+      </fieldset>
+      <div class="tour-actions">
+        <button class="btn" data-action="later">
+          Maybe later
+        </button>
+        <button class="btn primary" data-action="start">
+          Start Essential Tour
+        </button>
+      </div>
+    </div>
+    <div data-view="menu" hidden>
+      <h2>Quick Tour</h2>
+      <p>Choose a walkthrough.</p>
+      <button class="tour-choice" data-action="essential">
+        <Zap />
+        Essential Tour <small>2–3 min</small>
+      </button>
+      <button class="tour-choice" data-action="extended">
+        <Layers />
+        Extended Tour <small>5–7 min</small>
+      </button>
+      <button class="tour-choice" data-action="replay">
+        <RotateCcw />
+        Replay Last Tour
+      </button>
+    </div>
+    <div data-view="step" hidden>
+      <div class="tour-meta"></div>
+      <div class="tour-heading">
+        {[
+          Compass,
+          Database,
+          BookOpen,
+          Search,
+          Sun,
+          Github,
+          Columns2,
+          SlidersHorizontal,
+          Layers,
+        ].map((Icon, i) => (
+          <span data-tour-icon={i} hidden>
+            <Icon size={23} />
+          </span>
+        ))}
+        <h2></h2>
+      </div>
+      <p class="tour-description"></p>
+      <details class="tour-index">
+        <summary>
+          <List size={15} /> Step navigator
+        </summary>
+        <ol></ol>
+      </details>
+      <div class="tour-actions">
+        <button data-action="skip">Skip tour</button>
+        <button class="btn" data-action="back">
+          Back
+        </button>
+        <button class="btn primary" data-action="next">
+          Next
+        </button>
+      </div>
+      <progress aria-label="Tour progress"></progress>
+    </div>
+    <div data-view="complete" hidden>
+      <span class="tour-check">
+        <Check />
+      </span>
+      <h2>You're all set!</h2>
+      <p class="tour-confirm"></p>
+      <p>
+        You can now find tools, compare offerings and follow a guide to connect
+        them.
+      </p>
+      <div class="tour-actions">
+        <button class="btn" data-action="restart">
+          <RotateCcw size={15} />
+          Restart Tour
+        </button>
+        <a class="btn primary" href="/explore/">
+          Start Exploring <ArrowRight size={15} />
+        </a>
+      </div>
+      <button class="tour-extended" data-action="extended">
+        Take Extended Tour
+      </button>
+    </div>
+    <p
+      class="sr-only tour-announcement"
+      aria-live="polite"
+      aria-atomic="true"
+    ></p>
+  </section>
+</dialog>
+<script>
+  const load = () => import("../tour/controller");
+  document
+    .querySelectorAll<HTMLElement>("[data-quick-tour]")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        load().then((m) => m.quick(button)),
+      ),
+    );
+  function initialize() {
+    let seen = false,
+      active = false;
+    try {
+      seen = !!localStorage.getItem("atlas-tour-seen");
+    } catch {}
+    try {
+      active = !!sessionStorage.getItem("atlas-tour-active");
+    } catch {}
+    if (active || document.documentElement.dataset.walk) {
+      void load().then((m) => m.resume());
+      return;
+    }
+    if (!seen) {
+      const timer = setTimeout(() => load().then((m) => m.offer()), 3500);
+      window.addEventListener("pagehide", () => clearTimeout(timer), {
+        once: true,
+      });
+    }
+  }
+  if (document.readyState === "complete") initialize();
+  else window.addEventListener("load", initialize, { once: true });
+</script>

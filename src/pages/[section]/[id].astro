@@ -35,7 +35,7 @@ const related = [
     <div class="doc">
       <article class="prose">
         {d.requires && (
-          <div class="callout">
+          <div class="callout" data-tour="guide">
             <strong>Before you begin</strong>
             <p>
               {d.requires} · {d.version} · {d.difficulty}
@@ -44,7 +44,7 @@ const related = [
           </div>
         )}
         {d.section === "stacks" && (
-          <div class="flow">
+          <div class="flow" data-tour="stack">
             <span>Client</span> →{" "}
             {d.tech.map((t, i) => (
               <>
@@ -89,7 +89,7 @@ const related = [
           </>
         )}
       </article>
-      <aside class="toc">
+      <aside class="toc" data-tour="lesson">
         <div class="eyebrow">On this page</div>
         {headings.map((h) => (
           <a href={"#" + h.slug}>{h.text}</a>

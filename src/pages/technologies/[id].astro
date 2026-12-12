@@ -65,7 +65,7 @@ const related = articles.filter(
           ),
       )}
     </div>
-    <p class="meta">
+    <p class="meta" data-tour="metadata">
       {d.offerings[0].license} · Self-hosted · Verified {d.verified}
     </p>
     <nav class="tabs" aria-label="Technology sections">
@@ -75,7 +75,7 @@ const related = articles.filter(
     </nav>
     <div class="panels">
       {tabs.map((n, i) => (
-        <section id={slug(n)} class="panel prose" tabindex="0">
+        <section id={slug(n)} data-tour={"panel-"+slug(n)} class="panel prose" tabindex="0">
           <h2>{n}</h2>
           {i === 0 ? (
             <>

@@ -31,7 +31,7 @@ const rows = tech.flatMap((t) =>
     />
     <label for="find">Find a technology</label>
     <input id="find" type="search" placeholder="Filter technology names…" />
-    <div class="choices">
+    <div class="choices" data-tour="picks">
       {tech.map((t) => (
         <label>
           <input type="checkbox" class="pick" value={t.id} />
@@ -39,7 +39,7 @@ const rows = tech.flatMap((t) =>
         </label>
       ))}
     </div>
-    <div id="comparison" data-rows={JSON.stringify(rows)} class="scroll"></div>
+    <div id="comparison" data-tour="comparison" data-rows={JSON.stringify(rows)} class="scroll"></div>
   </div>
 </Layout>
 <script>

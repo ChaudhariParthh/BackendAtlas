@@ -1,6 +1,8 @@
 ---
 import "../styles/site.css";
+import SpotlightTour from "../components/SpotlightTour.astro";
 import {
+  Compass,
   Search,
   Github,
   Menu,
@@ -43,6 +45,8 @@ const repo =
         if (saved === "light" || saved === "dark") preference = saved;
       } catch {}
       const root = document.documentElement;
+      const walk = new URLSearchParams(location.search).get("atlas-walk");
+      if (walk) root.dataset.walk = walk;
       root.dataset.themePreference = preference;
       root.dataset.theme =
         preference === "system"
@@ -72,7 +76,7 @@ const repo =
         <nav class="desktop" aria-label="Primary">
           {nav.map((n) => (
             <a
-              href={path(n)}
+              data-tour={"nav-"+n.toLowerCase()} href={path(n)}
               aria-current={
                 (n === "Home" ? current === "/" : current.startsWith(path(n)))
                   ? "page"
@@ -84,14 +88,14 @@ const repo =
           ))}
           <i class="indicator"></i>
         </nav>
-        <div class="actions">
-          <button aria-label="Search directory" data-open="search">
+        <div class="actions"><button data-quick-tour aria-label="Quick Tour" title="Quick Tour"><Compass/><span>Quick Tour</span></button>
+          <button data-tour="global-search" aria-label="Search directory" data-open="search">
             <Search />
           </button>
-          <a href={repo} aria-label="Find BackendAtlas on GitHub">
+          <a data-tour="github" href={repo} aria-label="Find BackendAtlas on GitHub">
             <Github />
           </a>
-          <div class="theme" role="group" aria-label="Appearance">
+          <div data-tour="appearance" class="theme" role="group" aria-label="Appearance">
             {(
               [
                 ["system", "System", Monitor],
@@ -123,12 +127,12 @@ const repo =
       <h2>Directory</h2>
       <nav>
         {nav.map((n) => (
-          <a class="line" href={path(n)}>
+          <a data-tour={"nav-"+n.toLowerCase()} class="line" href={path(n)}>
             {n}
             <ArrowUpRight />
           </a>
         ))}
-      </nav>
+      </nav><button data-quick-tour><Compass size={16}/>Quick Tour</button>
     </dialog>
     <dialog id="search" aria-labelledby="search-title">
       <div class="sect">
@@ -172,7 +176,7 @@ const repo =
           ))}
         </div>
         <div>
-          <b>Project</b>
+          <b>Project</b><button data-quick-tour>Quick Tour</button>
           {[
             "About",
             "Methodology",
@@ -187,6 +191,7 @@ const repo =
         </div>
       </div>
     </footer>
+    <SpotlightTour/>
     <script src="../scripts/shell.ts"></script>
   </body>
 </html>

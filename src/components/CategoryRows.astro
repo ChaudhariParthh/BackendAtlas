@@ -12,7 +12,7 @@ const icons = [Database, Braces, Layers];
   {populated.map((c, i) => {
     const Icon = icons[i] || Boxes;
     return (
-      <a class="catrow" href={"/categories/" + c.id + "/"}>
+      <a data-tour="categories" class="catrow" href={"/categories/" + c.id + "/"}>
         <small>{String(c.data.order).padStart(2, "0")}</small>
         <Icon />
         <div>

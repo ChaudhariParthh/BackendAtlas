@@ -53,7 +53,7 @@ const facets = {
       description="Find backend tools by purpose, language and deployment model."
     />
     <input
-      id="query"
+      id="query" data-tour="directory-query"
       type="search"
       aria-label="Search technologies"
       placeholder="Search by name, alias or use case…"
@@ -75,7 +75,7 @@ const facets = {
               return (
                 !!values.length && (
                   <fieldset>
-                    <legend>{label}</legend>
+                    <legend data-tour="filters">{label}</legend>
                     {values.map((v) => (
                       <label>
                         <input type="checkbox" name={key} value={v} />
@@ -92,7 +92,7 @@ const facets = {
       <section>
         <div class="sect">
           <span id="result-count" aria-live="polite"></span>
-          <select id="sort" aria-label="Sort technologies">
+          <select id="sort" data-tour="sort" aria-label="Sort technologies">
             <option value="name">Alphabetical</option>
             <option value="recent">Recently verified</option>
           </select>
@@ -100,7 +100,7 @@ const facets = {
         <div id="active"></div>
         <div id="records">
           {tech.map((t) => (
-            <article class="entry" data-id={t.id}>
+            <article class="entry" data-tour="record" data-id={t.id}>
               <Mark logo={t.data.logo} />
               <div>
                 <small>{category(t.data.category)}</small>
