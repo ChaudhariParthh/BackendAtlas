@@ -1,0 +1,122 @@
+---
+import {
+  Sparkles,
+  Plus,
+  Maximize2,
+  Minus,
+  X,
+  ArrowUp,
+  Square,
+  Layers,
+  Globe,
+} from "lucide-astro";
+import "../styles/assistant.css";
+---
+
+<div id="ask-dock" hidden>
+  <button
+    class="ask-chip"
+    type="button"
+    aria-expanded="false"
+    aria-controls="ask-panel"
+    aria-describedby="ask-move"
+  >
+    <span class="ask-chip-face">
+      <Sparkles size={17} /> Ask AI
+    </span>
+  </button>
+  <span class="sr-only" id="ask-move">
+    Use the arrow keys to move the launcher and Home to reset its position.
+  </span>
+  <section id="ask-panel" role="region" aria-labelledby="ask-title" hidden>
+    <header class="ask-head">
+      <Sparkles size={21} />
+      <div>
+        <h2 id="ask-title">Ask AI</h2>
+        <small>BackendAtlas knowledge assistant</small>
+      </div>
+      <button
+        data-ask="new"
+        title="New conversation"
+        aria-label="New conversation"
+      >
+        <Plus size={17} />
+      </button>
+      <button
+        data-ask="expand"
+        title="Expand workspace"
+        aria-label="Expand workspace"
+        aria-pressed="false"
+      >
+        <Maximize2 size={16} />
+      </button>
+      <button data-ask="min" title="Minimize" aria-label="Minimize">
+        <Minus size={17} />
+      </button>
+      <button
+        data-ask="close"
+        title="Close assistant"
+        aria-label="Close assistant"
+      >
+        <X size={17} />
+      </button>
+    </header>
+    <div class="ask-modes" role="group" aria-label="Knowledge mode">
+      <button data-mode="atlas" aria-pressed="true">
+        <Layers size={15} /> Atlas Knowledge
+      </button>
+      <button data-mode="web" aria-pressed="false">
+        <Globe size={15} /> Web Research
+      </button>
+    </div>
+    <div class="ask-scroll">
+      <div class="ask-welcome">
+        <h3>What are you building?</h3>
+        <p>
+          Explore backend technologies, compare alternatives and find
+          implementation guidance.
+        </p>
+        <div class="ask-suggestions"></div>
+      </div>
+      <div class="ask-history" aria-label="Conversation"></div>
+    </div>
+    <p class="ask-status" role="status"></p>
+    <form class="ask-form">
+      <textarea
+        aria-label="Ask about backend technologies"
+        placeholder="Ask about backend technologies…"
+        maxlength="2000"
+        rows="2"
+        required
+      ></textarea>
+      <button type="submit" class="btn primary" aria-label="Send message">
+        <ArrowUp size={17} />
+      </button>
+      <button type="button" data-ask="stop" aria-label="Stop generation" hidden>
+        <Square size={15} />
+      </button>
+    </form>
+    <footer class="ask-foot">
+      <span>Questions and relevant excerpts go to the AI provider.</span>
+      <button data-ask="clear">Clear</button>
+      <button data-ask="reset">Reset position</button>
+    </footer>
+  </section>
+</div>
+<script>
+  const dock = document.querySelector<HTMLElement>("#ask-dock")!;
+  const launcher = dock.querySelector("button")!;
+  const work = async () => {
+    const module = await import("../assistant/client");
+    module.openAssistant();
+  };
+  fetch("/api/ask", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((config) => {
+      if (!config?.enabled) return;
+      return import("../assistant/dock").then((module) =>
+        module.mountDock(dock, launcher, work),
+      );
+    })
+    .catch(() => {});
+</script>

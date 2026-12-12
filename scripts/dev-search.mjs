@@ -10,7 +10,7 @@ export default function devSearch() {
           (req.url || "").split("?")[0],
         );
         if (!match || match[1].split("/").includes("..")) return next();
-        const path = resolve("dist/pagefind", match[1]);
+        const path = resolve("dist/client/pagefind", match[1]);
         if (!existsSync(path)) return next();
         res.setHeader(
           "Content-Type",

@@ -29,7 +29,7 @@ test("production routes, assets, console and internal links", async ({
   page.on("response", (r) => {
     if (r.status() >= 400) errors.push(r.url());
   });
-  for (const file of readdirSync("dist", { recursive: true })
+  for (const file of readdirSync("dist/client", { recursive: true })
     .map(String)
     .filter((f) => f.endsWith("index.html"))) {
     await page.goto(
