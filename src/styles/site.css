@@ -465,6 +465,11 @@ kbd {
 .prose a {
   color: var(--accent);
 }
+.doc .prose p a,
+.doc .prose li a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 .sect > a {
   font-size: 12px;
   white-space: nowrap;
