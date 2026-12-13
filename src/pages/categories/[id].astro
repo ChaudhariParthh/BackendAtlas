@@ -1,7 +1,9 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Heading from "../../components/Heading.astro";
+import NextSteps from "../../components/NextSteps.astro";
 import { catalog } from "../../lib/catalog";
+import { implementationLinks } from "../../lib/next-steps";
 export async function getStaticPaths() {
   return (await catalog()).cats.map((c) => ({
     params: { id: c.id },
@@ -9,7 +11,12 @@ export async function getStaticPaths() {
   }));
 }
 const { c } = Astro.props;
-const rows = (await catalog()).tech.filter((t) => t.data.category === c.id);
+const { tech, articles } = await catalog();
+const rows = tech.filter((t) => t.data.category === c.id);
+const ids = new Set(rows.map(({ id }) => id));
+const links = implementationLinks(articles)
+  .filter(({ technologies }) => technologies.some((id) => ids.has(id)))
+  .slice(0, 3);
 ---
 
 <Layout title={c.data.name} type="Category">
@@ -21,11 +28,13 @@ const rows = (await catalog()).tech.filter((t) => t.data.category === c.id);
       description={c.data.description}
     />
     {rows.map((t) => (
-      <a class="line" data-tour="category-entry" href={"/technologies/" + t.id + "/"}>
+      <a class="line category-entry" data-tour="category-entry" href={"/technologies/" + t.id + "/"}>
         <strong>{t.data.name}</strong>
-        <span>{t.data.summary}</span>↗
+        <span>{t.data.summary}</span>
+        <span class="listing-arrow" aria-hidden="true">↗</span>
       </a>
     ))}
+    <NextSteps title="Implementation and guides" links={links} />
     {!rows.length && (
       <p>
         No reviewed records yet.{" "}
@@ -34,3 +43,16 @@ const rows = (await catalog()).tech.filter((t) => t.data.category === c.id);
     )}
   </div>
 </Layout>
+<style>
+  @media (max-width: 600px) {
+    .content > a.category-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      align-items: center;
+    }
+    .category-entry > strong,
+    .category-entry > span:not(.listing-arrow) { grid-column: 1; min-width: 0; }
+    .category-entry > .listing-arrow { grid-column: 2; grid-row: 1 / span 2; }
+  }
+</style>

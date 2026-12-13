@@ -824,6 +824,19 @@ dialog::backdrop {
 .close {
   margin-left: auto;
 }
+#search > .sect {
+  flex-wrap: nowrap;
+}
+#search-title {
+  min-width: 0;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  #search {
+    width: calc(100vw - 16px);
+    padding-inline: 12px;
+  }
+}
 #matches {
   margin-top: 16px;
   color: var(--dim);

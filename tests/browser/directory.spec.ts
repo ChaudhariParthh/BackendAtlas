@@ -56,6 +56,37 @@ test("theme defaults to System and follows OS changes", async ({ page }) => {
   await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(system).toHaveAttribute("aria-pressed", "true");
 });
+test("Guides tasks link to existing sections and preserve guide search", async ({ page }) => {
+  await page.goto("/guides/");
+  const search = page.getByRole("searchbox", { name: "Search Integration guides" });
+  const navigator = page.getByRole("navigation", { name: "Find a guide by task" });
+  const listings = page.locator(".library > a");
+  await expect(listings.getByRole("heading")).toHaveText([
+    "Verify a PostgreSQL application connection",
+    "Read SQLite records from Python",
+    "Store your first record with SQLite",
+  ]);
+  await expect(listings.locator("small").last()).toContainText("2026-12-12");
+  await search.fill("SQLite");
+  await expect(page.locator(".library > a:visible")).toHaveCount(2);
+  await expect(navigator.getByRole("link")).toHaveCount(5);
+  await search.clear();
+  for (const [task, destination, heading] of [
+    ["Connect a frontend", "/stacks/self-hosted/#connect-a-browser-to-the-api", "Connect a browser to the API"],
+    ["Work with a database", "/guides/python-sqlite/#decide-whether-sqlite-fits", "Decide whether SQLite fits"],
+    ["Build with AI", "/stacks/self-hosted/#build-with-ai", "Build with AI"],
+    ["Verify your implementation", "/guides/postgres-connection/#verify-a-transaction", "Verify a transaction"],
+    ["Troubleshoot", "/stacks/self-hosted/#troubleshooting", "Troubleshooting"],
+  ]) {
+    const link = navigator.getByRole("link", { name: new RegExp("^" + task) });
+    await expect(link).toHaveAttribute("href", destination);
+    await link.click();
+    await expect(page).toHaveURL(new URL(destination, page.url()).href);
+    await expect(page.locator("#" + destination.split("#")[1])).toHaveText(heading);
+    await page.goBack();
+  }
+});
+
 test("production routes, assets, console and internal links", async ({
   page,
   request,

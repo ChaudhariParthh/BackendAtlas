@@ -27,6 +27,31 @@ test("contrast and accessibility on core layouts", async ({ page }) => {
     }
   }
 });
+for (const width of [1440, 390, 320]) {
+  for (const theme of ["Day", "Night"]) {
+    test(`Guides task navigation at ${width} in ${theme}`, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("atlas-tour-seen", "1"));
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/guides/");
+      await page.getByRole("button", { name: theme, exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme === "Day" ? "light" : "dark");
+      const tasks = page.getByRole("navigation", { name: "Find a guide by task" });
+      await page.getByRole("searchbox", { name: "Search Integration guides" }).focus();
+      for (const link of await tasks.getByRole("link").all()) {
+        await page.keyboard.press("Tab");
+        await expect(link).toBeFocused();
+        await expect(link).toHaveCSS("outline-style", "solid");
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const audit = await new AxeBuilder({ page }).include(".guide-tasks")
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(audit.violations).toEqual([]);
+      await page.keyboard.press("Enter");
+      await expect(page.locator("h2#troubleshooting")).toBeInViewport();
+    });
+  }
+}
+
 test("drawer filters, comparison selection and navigation", async ({
   page,
 }) => {

@@ -1,4 +1,4 @@
-export {};
+import { safeExcerpt, searchDestination, type PagefindPage } from "../lib/pagefind-results";
 const root = document.documentElement;
 const themeButtons = document.querySelectorAll<HTMLButtonElement>(
   "[data-theme-option]",
@@ -67,6 +67,30 @@ document.addEventListener("keydown", (e) => {
 const q = document.querySelector<HTMLInputElement>("#global-query")!,
   matches = document.querySelector<HTMLElement>("#matches")!;
 let seq = 0;
+const pagefindPath = "/pagefind/pagefind.js";
+type SearchEngine = {
+  options: (options: { ranking: Record<string, number | Record<string, number>> }) => Promise<void>;
+  search: (query: string) => Promise<{ results: { id: string; data: () => Promise<PagefindPage> }[] }>;
+};
+let searchEngine: Promise<SearchEngine> | undefined;
+
+function loadSearchEngine(): Promise<SearchEngine> {
+  return searchEngine ??= import(/* @vite-ignore */ pagefindPath).then(async (engine) => {
+    await engine.options({
+      ranking: {
+        termFrequency: 0.35,
+        pageLength: 0.3,
+        termSimilarity: 2,
+        metaWeights: { article_summary: 3, article_topic: 2, article_sections: 3 },
+      },
+    });
+    return engine;
+  }).catch((error) => {
+    searchEngine = undefined;
+    throw error;
+  });
+}
+
 q.oninput = async () => {
   const ticket = ++seq,
     term = q.value.trim();
@@ -75,16 +99,35 @@ q.oninput = async () => {
     : "Start typing to search the atlas.";
   if (!term) return;
   try {
-    const path = "/pagefind/pagefind.js";
-    const engine = await import(/* @vite-ignore */ path);
-    const result = await engine.search(term);
+    const engine = await loadSearchEngine();
+    let query = term;
+    let result = await engine.search(query);
+    if (!result.results.length && /^save\s/i.test(query)) {
+      query = query.replace(/^save\b/i, "store");
+      result = await engine.search(query);
+    }
+    if (result.results.length > 1 && /^[\p{L}]{2,}$/u.test(query)) {
+      // Keep Pagefind's ordering within each group, but prefer exact matches to stems.
+      const exact = await engine.search(`"${query}"`);
+      const exactById = new Map(exact.results.map((entry) => [entry.id, entry]));
+      const ranked = result.results;
+      result = { results: [
+        ...ranked.flatMap((entry) => exactById.get(entry.id) ?? []),
+        ...ranked.filter((entry) => !exactById.has(entry.id)),
+      ] };
+    }
     const pages = await Promise.all(
       result.results
         .slice(0, 24)
-        .map((r: { data: () => Promise<any> }) => r.data()),
+        .map((r) => r.data()),
     );
     if (ticket !== seq) return;
     matches.replaceChildren();
+    if (pages.length && query !== term) {
+      const note = document.createElement("small");
+      note.textContent = `Showing results for “${query}”.`;
+      matches.append(note);
+    }
     for (const group of new Set<string>(
       pages.map((p) => p.meta.type || "Pages"),
     )) {
@@ -92,24 +135,20 @@ q.oninput = async () => {
       h.textContent = group;
       matches.append(h);
       for (const p of pages.filter((p) => (p.meta.type || "Pages") === group)) {
+        const destination = searchDestination(p, query);
+        if (!destination) continue;
         const a = document.createElement("a");
-        a.href = p.url;
+        a.href = destination.href;
         a.className = "search-result";
-        a.textContent = p.meta.title.split(" | ")[0];
+        a.textContent = p.meta.title?.split(" | ")[0] || p.url;
+        if (destination.title) a.append(" · ", destination.title);
         const small = document.createElement("small");
-        const parsed = new DOMParser().parseFromString(p.excerpt, "text/html");
-        for (const n of parsed.body.childNodes) {
-          const el = document.createElement(
-            n.nodeName === "MARK" ? "mark" : "span",
-          );
-          el.textContent = n.textContent;
-          small.append(el);
-        }
+        small.append(safeExcerpt(destination.excerpt));
         a.append(small);
         matches.append(a);
       }
     }
-    if (!pages.length) matches.textContent = "No results. Try a broader term.";
+    if (!matches.querySelector("a")) matches.textContent = "No results. Try a broader term.";
   } catch {
     if (ticket === seq)
       matches.textContent =
@@ -121,13 +160,10 @@ document.querySelector("#search")!.addEventListener("keydown", (e) => {
   if (!["ArrowDown", "ArrowUp"].includes(k.key)) return;
   k.preventDefault();
   const links = [...matches.querySelectorAll("a")];
-  if (links.length)
-    links[
-      (links.indexOf(document.activeElement as HTMLAnchorElement) +
-        (k.key === "ArrowDown" ? 1 : -1) +
-        links.length) %
-        links.length
-    ].focus();
+  if (!links.length) return;
+  const current = links.indexOf(document.activeElement as HTMLAnchorElement);
+  const next = k.key === "ArrowDown" ? current + 1 : current < 0 ? links.length - 1 : current - 1;
+  links[(next + links.length) % links.length].focus();
 });
 const nav = document.querySelector<HTMLElement>("nav.desktop")!,
   indicator = nav.querySelector<HTMLElement>(".indicator")!;

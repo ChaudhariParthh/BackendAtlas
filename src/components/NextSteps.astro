@@ -1,0 +1,32 @@
+---
+import type { NextStep } from "../lib/next-steps";
+
+interface Props {
+  title: string;
+  links: NextStep[];
+  visibleLimit?: number;
+}
+
+const { title, links, visibleLimit } = Astro.props;
+---
+
+{links.length > 0 && (
+  <nav class="next-steps callout" aria-label={title} data-pagefind-ignore data-visible-limit={visibleLimit}>
+    <h2>{title}</h2>
+    {links.map(({ href, title, description, technologies }, index) => (
+      <a class="line next-step" href={href}
+        data-next-step-tech={visibleLimit === undefined ? undefined : technologies.join(" ")}
+        hidden={visibleLimit !== undefined && index >= visibleLimit}>
+        <span><strong>{title}</strong><span class="description">{description}</span></span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    ))}
+  </nav>
+)}
+
+<style>
+  .next-steps { padding: 12px 16px; }
+  .next-steps h2 { margin: 0 0 8px; font-size: clamp(22px, 2vw, 28px); }
+  a.line.next-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0; }
+  .description { display: block; font-size: 13px; color: var(--dim); }
+</style>

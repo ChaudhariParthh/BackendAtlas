@@ -4,7 +4,9 @@ import { join, relative } from "node:path";
 import Layout from "../../layouts/Layout.astro";
 import Heading from "../../components/Heading.astro";
 import ArticleToc from "../../components/ArticleToc.astro";
+import NextSteps from "../../components/NextSteps.astro";
 import { articleRoute, catalog, validateArticleRoutes } from "../../lib/catalog";
+import { articleNextSteps } from "../../lib/next-steps";
 import { render } from "astro:content";
 export async function getStaticPaths() {
   const { articles } = await catalog();
@@ -31,17 +33,7 @@ const tocHeadings = headings.map((heading) => {
   return number ? { ...heading, text: `${number}. ${heading.text}` } : heading;
 });
 const { articles, tech } = await catalog();
-const other = articles.filter(
-  (v) =>
-    v.id !== a.id &&
-    (v.data.section === d.section ||
-      (v.data.section === "guides" &&
-        v.data.tech.some((t) => d.tech.includes(t)))),
-);
-const related = [
-  ...other.filter((v) => v.data.section === "guides").slice(0, 2),
-  ...other.filter((v) => v.data.section !== "guides").slice(0, 2),
-];
+const related = articleNextSteps(a, articles);
 ---
 
 <Layout title={d.title} description={d.summary} type={d.section}>
@@ -50,6 +42,9 @@ const related = [
       ← {d.section === "project" ? "Home" : d.section}
     </a>
     <Heading label={d.topic} title={d.title} description={d.summary} />
+    <meta data-pagefind-meta={"article_summary:" + d.summary} />
+    <meta data-pagefind-meta={"article_topic:" + d.topic} />
+    <meta data-pagefind-meta={"article_sections:" + headings.filter(({ depth }) => depth <= 3).map(({ text }) => text).join(" ")} />
     <div class="doc">
       <article class="prose">
         {d.requires && (
@@ -111,16 +106,7 @@ const related = [
             ))}
           </>
         )}
-        {related.length > 0 && (
-          <>
-            <h2>Read next</h2>
-            {related.map((v) => (
-              <a class="line" href={articleRoute(v).href}>
-                {v.data.title} ↗
-              </a>
-            ))}
-          </>
-        )}
+        <NextSteps title="Read next" links={related} />
       </article>
       <ArticleToc headings={tocHeadings} />
     </div>

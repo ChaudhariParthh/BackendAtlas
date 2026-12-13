@@ -1,4 +1,4 @@
-export {};
+import { matchesSearch, searchTokens } from "../lib/local-search";
 const root = document.getElementById("directory")!;
 const records = JSON.parse(root.dataset.records!) as {
   id: string;
@@ -16,15 +16,35 @@ const params = new URLSearchParams(location.search);
 q.value = params.get("q") || "";
 sort.value = params.get("sort") === "recent" ? "recent" : "name";
 const checks = [...form.querySelectorAll("input")];
+const fieldsets = [...form.querySelectorAll("fieldset")];
+const secondaryFields = fieldsets.filter((field) => field.hasAttribute("data-secondary"));
+const secondaryChecks = new Set(secondaryFields.flatMap((field) => [...field.querySelectorAll("input")]));
+const secondary = document.querySelector<HTMLDetailsElement>("#secondary-facets")!;
+const secondaryCount = document.querySelector<HTMLElement>("#secondary-filter-count")!;
 checks.forEach((c) => (c.checked = params.getAll(c.name).includes(c.value)));
 const cmp = [...document.querySelectorAll<HTMLInputElement>(".compare-check")];
 cmp.forEach((c) => (c.checked = params.getAll("pick").includes(c.value)));
+const nextSteps = root.querySelector<HTMLElement>("[data-visible-limit]");
+const nextStepLinks = [...(nextSteps?.querySelectorAll<HTMLElement>("[data-next-step-tech]") ?? [])];
+const nextStepLimit = Number(nextSteps?.dataset.visibleLimit ?? 0);
+
+function updateNextSteps(visible: Set<string>) {
+  let count = 0;
+  for (const link of nextStepLinks) {
+    const related = link.dataset.nextStepTech?.split(" ").some((id) => visible.has(id));
+    link.hidden = !related || count >= nextStepLimit;
+    if (!link.hidden) count++;
+  }
+  if (nextSteps) nextSteps.hidden = count === 0;
+}
+
 function update() {
   const filters = new URLSearchParams(),
-    query = q.value.trim().toLowerCase();
-  if (query) filters.set("q", q.value);
+    tokens = searchTokens(q.value);
+  if (q.value.trim()) filters.set("q", q.value);
   if (sort.value === "recent") filters.set("sort", "recent");
   const selected = checks.filter((c) => c.checked);
+  secondaryCount.textContent = `(${selected.filter((check) => secondaryChecks.has(check)).length} active)`;
   selected.forEach((c) => filters.append(c.name, c.value));
   const ids = cmp.filter((c) => c.checked).map((c) => c.value);
   ids.forEach((id) => filters.append("pick", id));
@@ -47,7 +67,7 @@ function update() {
     };
     active.append(b);
   }
-  if (query || selected.length) {
+  if (q.value.trim() || selected.length) {
     const b = document.createElement("button");
     b.textContent = "Clear all";
     b.onclick = () => {
@@ -58,7 +78,7 @@ function update() {
     active.append(b);
   }
   const keys = new Set(selected.map((c) => c.name));
-  let count = 0;
+  const visible = new Set<string>();
   for (const r of [...records].sort((a, b) =>
     sort.value === "recent"
       ? b.verified.localeCompare(a.verified) || a.name.localeCompare(b.name)
@@ -68,7 +88,7 @@ function update() {
       '[data-id="' + r.id + '"]',
     )!;
     row.hidden =
-      !r.search.includes(query) ||
+      !matchesSearch(r.search, tokens) ||
       ![...keys].every((k) =>
         filters
           .getAll(k)
@@ -88,9 +108,11 @@ function update() {
       )
     )
       row.hidden = true;
-    if (!row.hidden) count++;
+    if (!row.hidden) visible.add(r.id);
     document.getElementById("records")!.append(row);
   }
+  updateNextSteps(visible);
+  const count = visible.size;
   document.getElementById("no-results")!.hidden = count > 0;
   document.getElementById("result-count")!.textContent =
     count + (count === 1 ? " technology" : " technologies");
@@ -103,6 +125,9 @@ function relocate() {
   document
     .querySelector(mobile.matches ? "#mobile-facets" : ".facets")!
     .append(form);
+  secondary.hidden = !mobile.matches;
+  if (mobile.matches) secondary.querySelector("div")!.append(...secondaryFields);
+  else form.prepend(...fieldsets);
   if (!mobile.matches)
     (document.querySelector("#filters") as HTMLDialogElement).close();
 }

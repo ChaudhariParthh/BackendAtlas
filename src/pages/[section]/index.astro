@@ -1,7 +1,9 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Heading from "../../components/Heading.astro";
+import { ArrowRight, CodeXml, Database, ShieldCheck, Sparkles, Wrench } from "lucide-astro";
 import { articleRoute, catalog } from "../../lib/catalog";
+import { normalizeSearch } from "../../lib/local-search";
 export function getStaticPaths() {
   return [
     [
@@ -25,9 +27,33 @@ export function getStaticPaths() {
   }));
 }
 const { title, description } = Astro.props;
-const items = (await catalog()).articles.filter(
+const { articles, tech } = await catalog();
+const technologyById = new Map(tech.map(({ id, data }) => [id, data]));
+const isGuides = Astro.params.section === "guides";
+const items = articles.filter(
   (a) => a.data.section === Astro.params.section,
 );
+function articleSearch({ id, data }: (typeof items)[number]) {
+  return normalizeSearch([
+    id, data.title, data.summary, data.topic, data.requires,
+    data.version, data.difficulty, data.verified,
+    ...data.tech.flatMap((id) => {
+      const technology = technologyById.get(id);
+      return [id, technology?.name, ...(technology?.aliases ?? [])];
+    }),
+  ].join(" "));
+}
+const tasks = isGuides ? [
+  { title: "Connect a frontend", description: "Call a Flask API from the browser", articleId: "stacks/self-hosted", fragment: "connect-a-browser-to-the-api", Icon: CodeXml },
+  { title: "Work with a database", description: "Decide whether SQLite fits", articleId: "guides/python-sqlite", fragment: "decide-whether-sqlite-fits", Icon: Database },
+  { title: "Build with AI", description: "Use implementation prompts", articleId: "stacks/self-hosted", fragment: "build-with-ai", Icon: Sparkles },
+  { title: "Verify your implementation", description: "Test a PostgreSQL transaction", articleId: "guides/postgres-connection", fragment: "verify-a-transaction", Icon: ShieldCheck },
+  { title: "Troubleshoot", description: "Diagnose browser and SQLite errors", articleId: "stacks/self-hosted", fragment: "troubleshooting", Icon: Wrench },
+].map(({ articleId, fragment, ...task }) => {
+  const article = articles.find((entry) => entry.id === articleId);
+  if (!article) throw new Error(`Missing Guides task destination: ${articleId}`);
+  return { ...task, href: articleRoute(article).href + "#" + fragment };
+}) : [];
 ---
 
 <Layout title={title}>
@@ -40,12 +66,30 @@ const items = (await catalog()).articles.filter(
     <input
       type="search"
       id="library-search"
+      aria-describedby="library-search-scope"
       aria-label={"Search " + title}
       placeholder={"Search " + title.toLowerCase() + "…"}
     />
+    <p id="library-search-scope" class="meta">Filters this list by title, topic, technology, and related details.</p>
+    {isGuides && (
+      <nav class="guide-tasks" aria-labelledby="guide-tasks-title">
+        <h2 id="guide-tasks-title">Find a guide by task</h2>
+        <div class="task-grid">
+          {tasks.map(({ title, description, href, Icon }) => (
+            <a class="line task-link" href={href}>
+              <Icon size={24} aria-hidden="true" />
+              <strong>{title}</strong>
+              <span class="task-description">{description}</span>
+              <ArrowRight class="task-arrow" size={16} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </nav>
+    )}
+    {isGuides && <h2 class="guide-list-heading">All guides</h2>}
     <div class="library">
       {items.map((a) => (
-        <a class="line" href={articleRoute(a).href}>
+        <a class="line" href={articleRoute(a).href} data-search={articleSearch(a)}>
           <span>
             <small>{a.data.topic}</small>
             <h3>{a.data.title}</h3>
@@ -54,25 +98,58 @@ const items = (await catalog()).articles.filter(
               {a.data.tech.join(" / ")} {a.data.difficulty} {a.data.verified}
             </small>
           </span>
-          ↗
+          <span class="listing-arrow" aria-hidden="true">↗</span>
         </a>
       ))}
     </div>
-    <p hidden id="empty">
-      No matching entries.
-    </p>
+    <div hidden id="empty">
+      <p>No matching entries in this list.</p>
+      <button type="button" class="btn" data-open="search">Search all articles</button>
+    </div>
   </div>
 </Layout>
 <script>
+  import { matchesSearch, searchTokens } from "../../lib/local-search";
+
   const input = document.querySelector<HTMLInputElement>("#library-search")!,
     rows = [...document.querySelectorAll<HTMLElement>(".library a")];
   input.oninput = () => {
-    rows.forEach(
-      (r) =>
-        (r.hidden = !r.textContent
-          ?.toLowerCase()
-          .includes(input.value.toLowerCase())),
-    );
+    const tokens = searchTokens(input.value);
+    rows.forEach((row) => (row.hidden = !matchesSearch(row.dataset.search ?? "", tokens)));
     document.getElementById("empty")!.hidden = rows.some((r) => !r.hidden);
   };
 </script>
+
+<style>
+  .guide-tasks, .guide-list-heading { margin-top: 28px; }
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  a.line.task-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 5px 8px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .task-link > :first-child, .task-link strong { grid-column: 1 / -1; }
+  .task-link > :global(svg) { color: var(--accent); }
+  .task-description { color: var(--dim); font-size: 13px; }
+  .task-arrow { align-self: center; }
+  .guide-list-heading { margin-bottom: 12px; }
+  @media (max-width: 600px) {
+    .library > a.line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 12px;
+      align-items: center;
+    }
+    .library > a.line > span:first-child { min-width: 0; }
+    .library > a.line > .listing-arrow { grid-column: 2; grid-row: 1; }
+  }
+</style>

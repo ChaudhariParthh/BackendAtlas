@@ -2,8 +2,11 @@
 import Layout from "../layouts/Layout.astro";
 import Heading from "../components/Heading.astro";
 import Mark from "../components/Mark.astro";
+import NextSteps from "../components/NextSteps.astro";
 import { catalog } from "../lib/catalog";
-const { tech, category } = await catalog();
+import { normalizeSearch } from "../lib/local-search";
+import { implementationLinks } from "../lib/next-steps";
+const { tech, category, articles } = await catalog();
 const records = tech.map((t) => ({
   id: t.id,
   name: t.data.name,
@@ -18,15 +21,21 @@ const records = tech.map((t) => ({
   difficulty: t.data.difficulty,
   verified: t.data.verified,
   offerings: t.data.offerings,
-  search: [
+  search: normalizeSearch([
+    t.id,
     t.data.name,
     ...t.data.aliases,
     t.data.summary,
     category(t.data.category),
+    t.data.category,
+    ...t.data.subcategories.flatMap((id) => [id, category(id)]),
     t.data.useCase,
-  ]
-    .join(" ")
-    .toLowerCase(),
+    t.data.language,
+    ...t.data.frameworks,
+    t.data.difficulty,
+    t.data.verified,
+    ...t.data.offerings.flatMap((offering) => [offering.name, offering.license, offering.deployment]),
+  ].join(" ")),
 }));
 const facets = {
   category: "Category",
@@ -56,8 +65,10 @@ const facets = {
       id="query" data-tour="directory-query"
       type="search"
       aria-label="Search technologies"
+      aria-describedby="directory-search-scope"
       placeholder="Search by name, alias or use case…"
     />
+    <p id="directory-search-scope" class="meta">Filters this list by technology name, purpose, and related details.</p>
     <div class="dir">
       <aside>
         <button class="mobile btn" data-open="filters">
@@ -74,7 +85,7 @@ const facets = {
               ].sort();
               return (
                 !!values.length && (
-                  <fieldset>
+                  <fieldset data-secondary={key !== "category" && key !== "use" ? "" : undefined}>
                     <legend data-tour="filters">{label}</legend>
                     {values.map((v) => (
                       <label>
@@ -86,6 +97,10 @@ const facets = {
                 )
               );
             })}
+            <details id="secondary-facets" hidden>
+              <summary>More filters <span id="secondary-filter-count">(0 active)</span></summary>
+              <div></div>
+            </details>
           </form>
         </div>
       </aside>
@@ -98,6 +113,7 @@ const facets = {
           </select>
         </div>
         <div id="active"></div>
+        <NextSteps title="Continue to implementation" links={implementationLinks(articles)} visibleLimit={3} />
         <div id="records">
           {tech.map((t) => (
             <article class="entry" data-tour="record" data-id={t.id}>
@@ -124,9 +140,10 @@ const facets = {
             </article>
           ))}
         </div>
-        <p id="no-results" hidden>
-          No matching technologies. Clear a filter or try another search.
-        </p>
+        <div id="no-results" hidden>
+          <p>No matching technologies. Clear a filter or try another search.</p>
+          <button type="button" class="btn" data-open="search">Search all articles</button>
+        </div>
         <a id="compare-link" class="btn" href="/compare/">
           Open comparison →
         </a>
@@ -142,3 +159,9 @@ const facets = {
   </div>
 </Layout>
 <script src="../scripts/explore.ts"></script>
+
+<style>
+  #secondary-facets { padding: 8px 12px; margin-block: 12px 0; }
+  #secondary-facets summary { padding-block: 6px; }
+  #secondary-filter-count { color: var(--dim); font-size: 13px; }
+</style>
