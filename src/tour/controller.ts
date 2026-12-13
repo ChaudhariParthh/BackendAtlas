@@ -1,4 +1,5 @@
-import { tours, type Step, type Tour } from "./steps";
+import { createPreview } from "./demos";
+import { extendedChapters, tours, type Step, type Tour } from "./steps";
 const dialog = document.querySelector<HTMLDialogElement>("#atlas-tour")!;
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   dialog.querySelector<T>(selector)!;
@@ -12,8 +13,8 @@ dialog.append(pointer);
 const stateKey = "atlas-tour-active";
 type Progress = {
   mode: Tour;
-  position: number;
-  visited: number[];
+  stepId: string;
+  visited: string[];
   path: string;
 };
 let active: Progress | null = null,
@@ -26,6 +27,9 @@ let previousHash: string | null = null,
   frame = 0,
   retry = 0;
 let watch: ResizeObserver | null = null;
+let preview: ReturnType<typeof createPreview>;
+const positionOf = ({ mode, stepId }: Progress) =>
+  tours[mode].findIndex((step) => step.id === stepId);
 const isMode = (value: unknown): value is Tour =>
   value === "Essential" || value === "Extended";
 function read(key: string, session = false) {
@@ -72,6 +76,8 @@ function unwatch() {
   window.removeEventListener("resize", resize);
   window.removeEventListener("scroll", schedule, true);
   target = null;
+  preview?.remove();
+  preview = undefined;
 }
 function display(screen: string) {
   dialog.dataset.screen = screen;
@@ -101,6 +107,7 @@ function end(reason?: string) {
   unwatch();
   restoreTab();
   index.open = false;
+  delete dialog.dataset.stepId;
   dialog.close();
   closeDrawer();
   const fallback = document.querySelector<HTMLElement>(
@@ -176,13 +183,18 @@ function start(mode: Tour) {
   played = true;
   last = mode;
   write("atlas-tour-last", mode);
-  active = { mode, position: 0, visited: [], path: location.pathname };
+  active = {
+    mode,
+    stepId: tours[mode][0].id,
+    visited: [],
+    path: location.pathname,
+  };
   go(0);
 }
 function save() {
   return write(stateKey, JSON.stringify(active), true);
 }
-function go(position: number) {
+function go(position: number, direction = 1) {
   if (!active) return;
   setTourNavigation(true);
   const steps = tours[active.mode];
@@ -202,8 +214,8 @@ function go(position: number) {
   unwatch();
   restoreTab();
   index.open = false;
-  active.position = position;
   const step = steps[position];
+  active.stepId = step.id;
   const dest = step.route
     ? new URL(step.route, location.origin)
     : new URL(location.href);
@@ -219,9 +231,9 @@ function go(position: number) {
     location.assign(dest.href);
     return;
   }
-  present(step);
+  present(step, direction);
 }
-function present(step: Step) {
+function present(step: Step, direction: number) {
   if (!active) return;
   const mobileNav =
     step.target.startsWith("nav-") &&
@@ -240,15 +252,20 @@ function present(step: Step) {
     history.replaceState(history.state, "", "#" + step.tab);
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
+  if (step.demo) preview = createPreview(step.demo);
   const candidates = document.querySelectorAll<HTMLElement>(
-    '[data-tour="' + step.target + '"]',
+    step.target.startsWith("#")
+      ? step.target
+      : '[data-tour="' + step.target + '"]',
   );
   target =
-    Array.from(candidates).find(
-      (el) =>
-        el.getClientRects().length > 0 &&
-        getComputedStyle(el).visibility !== "hidden",
-    ) || null;
+    (preview?.target ??
+      Array.from(candidates).find(
+        (el) =>
+          el.getClientRects().length > 0 &&
+          getComputedStyle(el).visibility !== "hidden",
+      )) ||
+    null;
   if (target && step.tab)
     target =
       target.querySelector<HTMLElement>(
@@ -261,7 +278,9 @@ function present(step: Step) {
   if (target && step.target === "comparison")
     target = target.querySelector("thead") || target;
   if (!target) {
-    go(active.position + 1);
+    const position = positionOf(active);
+    const forward = direction > 0 || position === 0;
+    go(position + (forward ? 1 : -1), forward ? 1 : -1);
     return;
   }
   const rect = target.getBoundingClientRect();
@@ -271,9 +290,11 @@ function present(step: Step) {
       inline: "nearest",
       behavior: "instant",
     });
-  const { mode, position, visited } = active,
-    steps = tours[mode];
+  const { mode } = active;
+  const steps = tours[mode];
+  const position = positionOf(active);
   display("step");
+  dialog.dataset.stepId = step.id;
   get("#tour-title").textContent = step.title;
   get(".tour-meta").textContent =
     mode + " Tour · " + (position + 1) + " of " + steps.length;
@@ -302,22 +323,7 @@ function present(step: Step) {
   progress.max = steps.length;
   progress.value = position + 1;
   index.hidden = mode !== "Extended";
-  const list = get("ol");
-  list.replaceChildren();
-  if (mode === "Extended")
-    steps.forEach((s, i) => {
-      const li = document.createElement("li"),
-        b = document.createElement("button");
-      b.textContent =
-        (i === position ? "● " : visited.includes(i) ? "✓ " : "") +
-        String(i + 1) +
-        ". " +
-        s.title;
-      b.dataset.jump = String(i);
-      if (i === position) b.setAttribute("aria-current", "step");
-      li.append(b);
-      list.append(li);
-    });
+  if (mode === "Extended") renderChapters(active, steps);
   get<HTMLButtonElement>('[data-action="back"]').disabled = position === 0;
   get('[data-action="next"]').textContent =
     position === steps.length - 1 ? "Finish" : "Next →";
@@ -331,11 +337,58 @@ function present(step: Step) {
   window.addEventListener("resize", resize);
   window.addEventListener("scroll", schedule, true);
 }
+
+function renderChapters(state: Progress, steps: Step[]) {
+  const list = get(".tour-chapters");
+  list.replaceChildren();
+  const completed = steps.filter(({ id }) => state.visited.includes(id)).length;
+  get(".tour-index-count").textContent =
+    `${completed} of ${steps.length} completed`;
+  for (const chapter of extendedChapters) {
+    const li = document.createElement("li");
+    const group = document.createElement("details");
+    const summary = document.createElement("summary");
+    const jump = document.createElement("button");
+    const entries = document.createElement("ol");
+    const current = chapter.steps.some(({ id }) => id === state.stepId);
+    group.open = current;
+    if (current) li.dataset.currentChapter = "";
+    summary.textContent = chapter.title;
+    summary.tabIndex = 0;
+    jump.type = "button";
+    jump.className = "tour-chapter-jump";
+    jump.textContent = "Start chapter";
+    jump.setAttribute("aria-label", "Start chapter: " + chapter.title);
+    jump.dataset.jump = chapter.steps[0].id;
+    for (const step of chapter.steps) {
+      const entry = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      const number = steps.indexOf(step) + 1;
+      const visited = state.visited.includes(step.id);
+      button.textContent = `${visited ? "✓ " : ""}${number}. ${step.title}`;
+      if (visited)
+        button.setAttribute(
+          "aria-label",
+          `${number}. ${step.title}, completed`,
+        );
+      if (step.id === state.stepId) button.setAttribute("aria-current", "step");
+      button.dataset.jump = step.id;
+      entry.append(button);
+      entries.append(entry);
+    }
+    group.append(summary, jump, entries);
+    li.append(group);
+    list.append(li);
+  }
+}
+
 function resize() {
   if (!active) return;
-  const step = tours[active.mode][active.position];
+  const position = positionOf(active);
+  const step = tours[active.mode][position];
   if (step.target.startsWith("nav-") || step.target === "filters") {
-    go(active.position);
+    go(position);
     return;
   }
   schedule();
@@ -385,7 +438,18 @@ function layout() {
       : side === "bottom"
         ? h - bottom - gap - pad
         : h - pad * 2;
-  card.style.maxHeight = Math.min(h - pad * 2, Math.max(132, space)) + "px";
+  const maxHeight = Math.min(h - pad * 2, Math.max(132, space));
+  card.style.maxHeight = maxHeight + "px";
+  if (index.open && w < 1000) {
+    const list = get(".tour-chapters");
+    const fixedHeight = card.scrollHeight - list.offsetHeight;
+    index.style.setProperty(
+      "--tour-chapter-space",
+      Math.max(48, maxHeight - fixedHeight) + "px",
+    );
+  } else {
+    index.style.removeProperty("--tour-chapter-space");
+  }
   const ch = card.offsetHeight;
   const x = clamp(
     vertical ? midX - cw / 2 : side === "right" ? right + gap : left - gap - cw,
@@ -441,23 +505,31 @@ export function resume() {
     history.replaceState(history.state, "", url);
   }
   try {
-    const data = JSON.parse(fallback || read(stateKey, true) || "null");
+    const data: Partial<Progress> | null = JSON.parse(
+      fallback || read(stateKey, true) || "null",
+    );
     if (
       !data ||
       !isMode(data.mode) ||
       data.path !== location.pathname ||
-      !Number.isInteger(data.position) ||
-      !tours[data.mode as Tour][data.position] ||
-      !Array.isArray(data.visited)
+      typeof data.stepId !== "string" ||
+      !tours[data.mode].some((step) => step.id === data.stepId) ||
+      !Array.isArray(data.visited) ||
+      !data.visited.every((id: unknown) => typeof id === "string")
     ) {
       write(stateKey, null, true);
       return;
     }
-    active = data;
+    active = {
+      mode: data.mode,
+      stepId: data.stepId,
+      visited: data.visited,
+      path: data.path,
+    };
     last = data.mode;
     played = true;
     markSeen();
-    go(data.position);
+    go(positionOf(active));
   } catch {
     end();
   }
@@ -476,7 +548,7 @@ dialog.addEventListener("click", (e) => {
   );
   if (!button) return;
   if (button.dataset.jump !== undefined) {
-    go(Number(button.dataset.jump));
+    if (active) go(positionOf({ ...active, stepId: button.dataset.jump }));
     return;
   }
   switch (button.dataset.action) {
@@ -507,13 +579,13 @@ dialog.addEventListener("click", (e) => {
       break;
     }
     case "back":
-      if (active) go(active.position - 1);
+      if (active) go(positionOf(active) - 1, -1);
       break;
     case "next":
       if (active) {
-        if (!active.visited.includes(active.position))
-          active.visited.push(active.position);
-        go(active.position + 1);
+        if (!active.visited.includes(active.stepId))
+          active.visited.push(active.stepId);
+        go(positionOf(active) + 1);
       }
       break;
   }
@@ -527,8 +599,24 @@ dialog.addEventListener("keydown", (e) => {
     e.preventDefault();
     e.stopPropagation();
   }
+  if (e.key === "Enter" || e.key === " ") {
+    const summary = (e.target as HTMLElement).closest(".tour-index summary");
+    if (summary?.parentElement instanceof HTMLDetailsElement) {
+      e.preventDefault();
+      if (!e.repeat) summary.parentElement.open = !summary.parentElement.open;
+    }
+  }
 });
-index.addEventListener("toggle", schedule);
+index.addEventListener("toggle", () => {
+  if (index.open) {
+    const list = get(".tour-chapters");
+    const chapter = list.querySelector<HTMLElement>("[data-current-chapter]");
+    if (chapter)
+      list.scrollTop +=
+        chapter.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  }
+  schedule();
+});
 window.addEventListener("pagehide", () => {
   clearTimeout(retry);
   unwatch();

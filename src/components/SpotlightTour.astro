@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
 } from "lucide-astro";
 import "../styles/tour.css";
+import { tours } from "../tour/steps";
 ---
 
 <dialog id="atlas-tour" aria-labelledby="tour-title">
@@ -54,8 +55,8 @@ import "../styles/tour.css";
             [
               "Extended",
               Layers,
-              "5–7 min",
-              "Explore filters, profiles and working examples.",
+              `${tours.Extended.length} steps`,
+              "Walk through the homepage, working examples and builder tools.",
             ],
           ] as const
         ).map(([mode, Icon, time, description]) => (
@@ -93,7 +94,7 @@ import "../styles/tour.css";
       </button>
       <button class="tour-choice" data-action="extended">
         <Layers />
-        Extended Tour <small>5–7 min</small>
+        Extended Tour <small>{tours.Extended.length} steps</small>
       </button>
       <button class="tour-choice" data-action="replay">
         <RotateCcw />
@@ -122,10 +123,11 @@ import "../styles/tour.css";
       </div>
       <p class="tour-description"></p>
       <details class="tour-index">
-        <summary>
+        <summary tabindex="0">
           <List size={15} /> Step navigator
         </summary>
-        <ol></ol>
+        <p class="tour-index-count"></p>
+        <ol class="tour-chapters" aria-label="Tour chapters"></ol>
       </details>
       <div class="tour-actions">
         <button data-action="skip">Skip tour</button>

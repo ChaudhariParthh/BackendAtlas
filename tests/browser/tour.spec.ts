@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { extendedChapters } from "../../src/tour/steps";
 const tour = (page: Page) => page.locator("#atlas-tour");
 const action = (page: Page, name: string) =>
   tour(page).locator('[data-action="' + name + '"]:visible');
@@ -33,35 +34,98 @@ test("Extended opens directly and visits each live target", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({
+    colorScheme: "dark",
+    reducedMotion: "no-preference",
+  });
   const errors: string[] = [];
+  let assistantPosts = 0;
+  await page.route("**/api/ask", (route) => {
+    if (route.request().method() === "POST") {
+      assistantPosts++;
+      return route.abort();
+    }
+    return route.fulfill({ json: { enabled: true, webResearch: false } });
+  });
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(tour(page)).toBeVisible({ timeout: 7000 });
   await page.getByRole("radio", { name: /Extended Tour/ }).check();
   await action(page, "start").click();
-  for (let i = 1; i <= 22; i++) {
+  const steps = extendedChapters.flatMap((chapter) => chapter.steps);
+  expect(extendedChapters).toHaveLength(7);
+  expect(steps).toHaveLength(33);
+  const homeIds = [
+    "hero",
+    "quick-launch",
+    "home-technologies",
+    "featured-guides",
+    "backend-stacks",
+    "backend-path",
+    "latest-atlas",
+    "platform-values",
+  ];
+  expect(steps.slice(0, 8).map(({ id }) => id)).toEqual(homeIds);
+  for (const [index, step] of steps.entries()) {
+    const i = index + 1;
     await expect(page.locator(".tour-meta")).toHaveText(
-      "Extended Tour · " + i + " of 22",
+      "Extended Tour · " + i + " of 33",
     );
-    if (i === 4) {
+    await expect(tour(page)).toHaveAttribute("data-step-id", step.id);
+    if (i <= 8) await expect(page).toHaveURL(/\/$/);
+    if (i === 4 || step.id === "roadmap-tool") {
       await page.reload();
-      await expect(page.locator(".tour-meta")).toContainText("4 of 22");
+      await expect(tour(page)).toHaveAttribute("data-step-id", step.id);
     }
-    if (i === 10)
+    if (step.id === "sqlite-features")
       await expect(page.locator("#tab-features")).toHaveAttribute(
         "aria-selected",
         "true",
       );
+    if (step.demo) {
+      await expect(page.locator("[data-tour-preview]")).toHaveCount(1);
+      if (step.demo.startsWith("roadmap"))
+        await expect(page.locator("[data-roadmap] input:checked")).toHaveCount(
+          0,
+        );
+      if (step.demo === "ask-web")
+        await expect(page.locator(".tour-ask-preview")).toContainText(
+          "Live web research is unavailable.",
+        );
+    }
     const rect = await page.locator(".tour-card").boundingBox();
+    const highlight = await page.locator(".tour-ring").boundingBox();
+    expect(highlight!.width).toBeGreaterThan(8);
+    expect(highlight!.height).toBeGreaterThan(8);
     expect(rect!.x).toBeGreaterThanOrEqual(0);
     expect(rect!.x + rect!.width).toBeLessThanOrEqual(361);
     await action(page, "next").click();
   }
+  expect(assistantPosts).toBe(0);
+  await expect(page.locator("[data-tour-preview]")).toHaveCount(0);
   await expect(tour(page).getByRole("heading")).toHaveText("You're all set!");
   await action(page, "restart").click();
-  await expect(page.locator(".tour-meta")).toContainText("1 of 22");
-  await page.locator(".tour-index summary").click();
-  await page.locator("[data-jump='18']").click();
+  await expect(page.locator(".tour-meta")).toContainText("1 of 33");
+  const navigator = page.locator(".tour-index");
+  const summary = navigator.locator(":scope > summary");
+  await summary.focus();
+  await expect(summary).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(navigator).toHaveAttribute("open", "");
+  const practice = page
+    .locator(".tour-chapters details")
+    .filter({ hasText: "Guides, stacks" });
+  const practiceSummary = practice.locator("summary");
+  await expect(practiceSummary).toBeVisible();
+  await practiceSummary.focus();
+  await expect(practiceSummary).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(practice).toHaveAttribute("open", "");
+  const apiStep = page.locator("[data-jump='api-fundamentals']");
+  await expect(apiStep).toBeVisible();
+  await apiStep.focus();
+  await expect(apiStep).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/fundamentals\/apis/);
   await page.keyboard.press("Escape");
   await expect(tour(page)).not.toBeVisible();
@@ -105,10 +169,18 @@ test("manual tours survive restricted storage and restore page interaction", asy
   await page.goto("/guides/");
   await page.locator("footer [data-quick-tour]").click();
   await action(page, "extended").click();
-  await expect(page.locator(".tour-meta")).toContainText("1 of 22");
-  await page.locator(".tour-index summary").click();
-  await page.locator("[data-jump='15']").click();
-  await expect(page.locator(".tour-meta")).toContainText("16 of 22");
+  await expect(page.locator(".tour-meta")).toContainText("1 of 33");
+  await page.locator(".tour-index > summary").click();
+  await page
+    .locator(".tour-chapters summary")
+    .filter({ hasText: "Technology discovery" })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Start chapter: Technology discovery and comparison",
+    })
+    .click();
+  await expect(page.locator(".tour-meta")).toContainText("9 of 33");
   await expect(page).not.toHaveURL(/atlas-walk/);
   await page.keyboard.press("Escape");
   await expect(tour(page)).not.toBeVisible();
@@ -121,13 +193,97 @@ test("browser Back and Forward exit a cross-page walk safely", async ({
   await page.goto("/");
   await page.locator(".actions [data-quick-tour]").click();
   await action(page, "extended").click();
-  await page.locator(".tour-index summary").click();
-  await page.locator("[data-jump='3']").click();
-  await expect(page.locator(".tour-meta")).toContainText("4 of 22");
+  await page.locator(".tour-index > summary").click();
+  await page
+    .locator(".tour-chapters summary")
+    .filter({ hasText: "Technology discovery" })
+    .click();
+  await page.locator("[data-jump='sql-category']").click();
+  await expect(page.locator(".tour-meta")).toContainText("12 of 33");
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expect(tour(page)).not.toBeVisible();
   await page.goForward();
   await expect(page).toHaveURL(/categories\/sql-databases/);
   await expect(tour(page)).not.toBeVisible();
+});
+
+test("Extended visits Home first and skips missing targets in Day, Night and System", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("atlas-tour-seen", "1"));
+  await page.emulateMedia({ colorScheme: "light" });
+  for (const [preference, theme] of [
+    ["light", "light"],
+    ["dark", "dark"],
+    ["system", "light"],
+  ]) {
+    await page.goto("/categories/");
+    await page.locator(`[data-theme-option="${preference}"]`).click();
+    await page.locator(".actions [data-quick-tour]").click();
+    await action(page, "extended").click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme-preference",
+      preference,
+    );
+    await expect(tour(page)).toHaveAttribute("data-step-id", "hero");
+    await page
+      .locator('[data-tour="quick-launch"]')
+      .evaluate((node) => node.removeAttribute("data-tour"));
+    await action(page, "next").press("Enter");
+    await expect(tour(page)).toHaveAttribute(
+      "data-step-id",
+      "home-technologies",
+    );
+    await action(page, "back").press("Enter");
+    await expect(tour(page)).toHaveAttribute("data-step-id", "hero");
+    await page.keyboard.press("Escape");
+    await expect(tour(page)).not.toBeVisible();
+  }
+});
+
+test("closing an isolated roadmap preview restores the original wizard", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("atlas-tour-seen", "1");
+    sessionStorage.setItem(
+      "atlas-tour-active",
+      JSON.stringify({
+        mode: "Extended",
+        stepId: "roadmap-tool",
+        visited: [],
+        path: "/roadmap/",
+      }),
+    );
+    window.addEventListener(
+      "DOMContentLoaded",
+      () => {
+        const app = document.querySelector<HTMLInputElement>(
+          '[data-roadmap] input[value="mobile"]',
+        );
+        if (app) {
+          app.checked = true;
+          app.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      },
+      { once: true },
+    );
+  });
+  await page.goto("/roadmap/");
+  await expect(tour(page)).toHaveAttribute("data-step-id", "roadmap-tool");
+  await expect(
+    page.locator('[data-tour-preview="roadmap"] input:checked'),
+  ).toHaveValue("web");
+  await action(page, "close").click();
+  await expect(page.locator("[data-tour-preview]")).toHaveCount(0);
+  await expect(
+    page.locator('[data-roadmap] input[value="mobile"]'),
+  ).toBeChecked();
+  await page.locator("[data-roadmap] [data-continue]").click();
+  await expect(
+    page.locator('[data-roadmap] [data-summary="application"]'),
+  ).toHaveText("Mobile Application");
 });

@@ -70,7 +70,7 @@ const values = [
 
 <div class="home-discovery">
   <section class="wrap band launch" aria-labelledby="launch-title">
-    <div class="launch-intro">
+    <div class="launch-intro" data-tour="quick-launch">
       <h2 id="launch-title">Quick Launch</h2>
       <p>Start from what you want to build.</p>
     </div>
@@ -85,7 +85,7 @@ const values = [
   </section>
 
   <section class="wrap band" aria-labelledby="explore-title">
-    <div class="heading">
+    <div class="heading" data-tour="home-technologies">
       <div>
         <h2 id="explore-title">Explore Technologies</h2>
         <p>Core tools, frameworks, and services for modern backends.</p>
@@ -121,7 +121,7 @@ const values = [
           </div>
           <a href={href} draggable="false">{all} <ArrowRight size={14} aria-hidden="true" /></a>
         </div>
-        <a class="card feature-card emphasis" href={item.href} draggable="false">
+        <a class="card feature-card emphasis" data-tour={i === 0 ? "featured-guides" : "backend-stacks"} href={item.href} draggable="false">
           <Icon class="feature-icon" size={40} stroke-width={1.4} aria-hidden="true" />
           <div>
             {label && <span class="eyelabel">{label}</span>}
@@ -161,7 +161,7 @@ const values = [
   </section>
 
   <section class="wrap band" aria-labelledby="latest-title">
-    <div class="heading">
+    <div class="heading" data-tour="latest-atlas">
       <div>
         <h2 id="latest-title">Latest from Atlas</h2>
         <p>New guides, stack blueprints and practical notes.</p>
@@ -179,7 +179,7 @@ const values = [
     </div>
   </section>
 
-  <ul class="wrap band values" aria-label="What BackendAtlas offers">
+  <ul class="wrap band values" data-tour="platform-values" aria-label="What BackendAtlas offers">
     {values.map(({ title, text, Icon }) => (
       <li>
         <Icon size={26} aria-hidden="true" />
