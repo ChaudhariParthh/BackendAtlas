@@ -28,21 +28,42 @@ const markdown = new MarkdownIt({ html: false, linkify: false }).disable([
 const modeButtons = [
   ...dock.querySelectorAll<HTMLButtonElement>("[data-mode]"),
 ];
-let turns: Turn[] = [];
-let running: AbortController | null = null;
-let mode = "atlas";
+type Mode = "atlas" | "web";
+type Workspace = {
+  turns: Turn[];
+  running: AbortController | null;
+  draft: string;
+  status: string;
+  scrollTop: number | null;
+};
+const emptyWorkspace = (): Workspace => ({
+  turns: [],
+  running: null,
+  draft: "",
+  status: "",
+  scrollTop: null,
+});
+const workspaces = { atlas: emptyWorkspace(), web: emptyWorkspace() };
+const modes = ["atlas", "web"] as const;
+let mode: Mode = "atlas";
 let expanded = false;
-try {
-  const saved = JSON.parse(
-    sessionStorage.getItem("atlas-ask-conversation") || "[]",
-  );
-  if (Array.isArray(saved)) turns = saved.slice(-12);
-} catch {}
-function save() {
+for (const key of modes) {
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem("atlas-ask-conversation-" + key) || "null",
+    );
+    if (Array.isArray(saved?.turns)) workspaces[key].turns = saved.turns.slice(-12);
+    if (typeof saved?.draft === "string") workspaces[key].draft = saved.draft;
+    if (typeof saved?.scrollTop === "number")
+      workspaces[key].scrollTop = saved.scrollTop;
+  } catch {}
+}
+function save(key: Mode) {
+  const { turns, draft, scrollTop } = workspaces[key];
   try {
     sessionStorage.setItem(
-      "atlas-ask-conversation",
-      JSON.stringify(turns.slice(-12)),
+      "atlas-ask-conversation-" + key,
+      JSON.stringify({ turns: turns.slice(-12), draft, scrollTop }),
     );
   } catch {}
 }
@@ -77,10 +98,11 @@ export function openAssistant() {
   dock.dataset.open = "";
   chip.setAttribute("aria-expanded", "true");
   align();
-  render();
+  showWorkspace();
   input.focus({ preventScroll: true });
 }
 function close() {
+  rememberWorkspace();
   panel.hidden = true;
   delete dock.dataset.open;
   chip.setAttribute("aria-expanded", "false");
@@ -88,7 +110,7 @@ function close() {
 }
 function citationHref(source: Citation) {
   if (source.kind !== "official")
-    return /^\/(?!\/)[a-z0-9/-]+\/$/.test(source.url) ? source.url : null;
+    return /^\/(?!\/)[a-z0-9/-]+\/(?:#[a-z0-9-]+)?$/.test(source.url) ? source.url : null;
   if (!/^https:\/\//i.test(source.url)) return null;
   try {
     const url = new URL(source.url);
@@ -100,6 +122,8 @@ function citationHref(source: Citation) {
   }
 }
 function render() {
+  const workspace = workspaces[mode];
+  const { turns, running } = workspace;
   find(".ask-welcome").hidden = turns.length > 0;
   history.replaceChildren();
   for (const [i, turn] of turns.entries()) {
@@ -157,8 +181,8 @@ function render() {
           b.onclick = () => {
             if (label === "Copy") {
               void navigator.clipboard.writeText(turn.content).then(
-                () => (status.textContent = "Copied."),
-                () => (status.textContent = "Could not copy the response."),
+                () => setStatus(workspace, "Copied."),
+                () => setStatus(workspace, "Could not copy the response."),
               );
               return;
             }
@@ -175,25 +199,57 @@ function render() {
     }
     history.append(article);
   }
-  scroll.scrollTop = scroll.scrollHeight;
+  scroll.scrollTop = workspace.scrollTop ?? scroll.scrollHeight;
+}
+function rememberScroll() {
+  const workspace = workspaces[mode];
+  if (scroll.clientHeight)
+    workspace.scrollTop =
+      scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 2
+        ? null
+        : scroll.scrollTop;
+}
+function rememberWorkspace() {
+  workspaces[mode].draft = input.value;
+  rememberScroll();
+  save(mode);
+}
+function setStatus(workspace: Workspace, message: string) {
+  workspace.status = message;
+  if (workspaces[mode] === workspace) status.textContent = message;
+}
+function refresh(key: Mode, keepScroll = true) {
+  if (mode !== key || panel.hidden) return;
+  if (keepScroll) rememberScroll();
+  controls();
+  render();
+}
+function showWorkspace() {
+  const workspace = workspaces[mode];
+  input.value = workspace.draft;
+  status.textContent = workspace.status;
+  find(".ask-capability").hidden =
+    mode !== "web" || dock.dataset.webResearch === "true";
+  refresh(mode, false);
 }
 async function send(question: string) {
+  const key = mode;
+  const workspace = workspaces[key];
   const value = question.trim();
-  if (!value || running) return;
-  const previous = turns
+  if (!value || workspace.running) return;
+  const previous = workspace.turns
     .slice(-6)
     .filter((t) => !t.failed)
     .map(({ role, content }) => ({ role, content: content.slice(0, 1200) }));
   const answer: Turn = { role: "assistant", content: "" };
-  turns = [...turns.slice(-10), { role: "user", content: value }, answer];
+  workspace.turns = [...workspace.turns.slice(-10), { role: "user", content: value }, answer];
   const call = new AbortController();
-  running = call;
+  workspace.running = call;
+  workspace.draft = "";
+  workspace.scrollTop = null;
   input.value = "";
-  status.textContent =
-    mode === "atlas" ? "Finding relevant Atlas sources…" : webMessage;
-  controls();
-  render();
-  save();
+  setStatus(workspace, key === "atlas" ? "Finding relevant Atlas sources…" : "Generating response…");
+  refresh(key, false);
   let completed = false;
   try {
     const response = await fetch("/api/ask", {
@@ -201,7 +257,7 @@ async function send(question: string) {
       signal: call.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        mode,
+        mode: key,
         question: value,
         history: previous,
         page: location.pathname,
@@ -216,7 +272,7 @@ async function send(question: string) {
     try {
       while (true) {
         const { done, value } = await reader.read();
-        if (running !== call) return;
+        if (workspace.running !== call) return;
         if (done) break;
         buffer += value;
         const lines = buffer.split("\n");
@@ -227,61 +283,57 @@ async function send(question: string) {
           if (data.sources) answer.sources = data.sources;
           if (data.delta) {
             answer.content += data.delta;
-            status.textContent =
-              mode === "atlas" ? "Generating response…" : webMessage;
+            setStatus(workspace, "Generating response…");
           }
           if (data.done) completed = true;
         }
-        render();
+        refresh(key);
       }
     } finally {
       await reader.cancel().catch(() => {});
       reader.releaseLock();
     }
     if (!completed) throw Error("The response was interrupted.");
-    if (running === call)
-      status.textContent = mode === "atlas" ? "Response ready." : webMessage;
+    if (workspace.running === call) setStatus(workspace, "Response ready.");
   } catch (e) {
-    if (running !== call) return;
+    if (workspace.running !== call) return;
     answer.failed = true;
-    status.textContent = call.signal.aborted
+    setStatus(workspace, call.signal.aborted
       ? "Generation stopped."
       : e instanceof Error
         ? e.message
-        : "Ask AI is unavailable.";
+        : "Ask AI is unavailable.");
   } finally {
-    if (running === call) {
-      running = null;
-      controls();
-      render();
-      save();
+    if (workspace.running === call) {
+      workspace.running = null;
+      refresh(key);
+      save(key);
     }
   }
 }
 function controls() {
+  const { running } = workspaces[mode];
   find<HTMLButtonElement>('[type="submit"]').disabled = !!running;
-  for (const button of modeButtons) button.disabled = !!running;
   find('[data-ask="stop"]').hidden = !running;
 }
 function clear() {
-  running?.abort();
-  running = null;
-  turns = [];
-  status.textContent = mode === "web" ? webMessage : "";
-  controls();
-  render();
-  save();
+  const workspace = workspaces[mode];
+  workspace.running?.abort();
+  workspace.running = null;
+  workspaces[mode] = emptyWorkspace();
+  showWorkspace();
+  save(mode);
   input.focus();
 }
-const webMessage =
-  "Live web research is unavailable. Ask AI can answer using general knowledge.";
 for (const b of modeButtons)
   b.onclick = () => {
-    mode = b.dataset.mode || "atlas";
+    const next = b.dataset.mode === "web" ? "web" : "atlas";
+    if (next === mode) return;
+    rememberWorkspace();
+    mode = next;
     for (const option of modeButtons)
       option.setAttribute("aria-pressed", String(option === b));
-    status.textContent = mode === "web" ? webMessage : "";
-    controls();
+    showWorkspace();
   };
 const title = document.querySelector("main h1")?.textContent?.trim() || "";
 const suggestions = location.pathname.startsWith("/technologies/")
@@ -325,7 +377,7 @@ input.addEventListener("keydown", (e) => {
   )
     return;
   e.preventDefault();
-  if (!e.repeat && !running && input.value.trim()) composer.requestSubmit();
+  if (!e.repeat && !workspaces[mode].running && input.value.trim()) composer.requestSubmit();
 });
 composer.onsubmit = (e) => {
   e.preventDefault();
@@ -339,7 +391,7 @@ find('[data-ask="reset"]').onclick = () => {
   dock.dispatchEvent(new Event("ask-reset"));
   align();
 };
-find('[data-ask="stop"]').onclick = () => running?.abort();
+find('[data-ask="stop"]').onclick = () => workspaces[mode].running?.abort();
 find('[data-ask="expand"]').onclick = () => {
   expanded = !expanded;
   panel.toggleAttribute("data-expanded", expanded);
@@ -354,6 +406,6 @@ panel.addEventListener("keydown", (e) => {
 });
 window.addEventListener("resize", align);
 window.addEventListener("pagehide", () => {
-  save();
-  running?.abort();
+  rememberWorkspace();
+  for (const key of modes) workspaces[key].running?.abort();
 });

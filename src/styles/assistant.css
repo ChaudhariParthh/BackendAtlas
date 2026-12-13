@@ -200,6 +200,11 @@
 .ask-status {
   margin: 0 12px 4px;
 }
+.ask-capability {
+  margin: 0 12px 4px;
+  font-size: 12px;
+  color: var(--dim);
+}
 .ask-form {
   margin: 0 10px;
   padding: 5px 7px;

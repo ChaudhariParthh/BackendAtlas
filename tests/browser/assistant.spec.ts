@@ -1,4 +1,31 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+test("production knowledge includes every reference and each cited anchor exists", async ({
+  request,
+}) => {
+  const indexResponse = await request.get("/atlas-knowledge.json");
+  expect(indexResponse.ok()).toBe(true);
+  const index = await indexResponse.json() as { referenceId?: number; url: string }[];
+  const foundation = JSON.parse(readFileSync(
+    new URL("../../content/assistant/reference-questions.json", import.meta.url),
+    "utf8",
+  )) as { id: number; source: string }[];
+  const references = new Map(index.filter((source) => source.referenceId)
+    .map((source) => [source.referenceId, source.url]));
+  const checks = new Map<string, Promise<string>>();
+  for (const entry of foundation) {
+    expect(references.get(entry.id)).toBe(entry.source);
+    const [path, anchor] = entry.source.split("#");
+    if (!checks.has(path)) {
+      checks.set(path, request.get(path).then(async (response) => {
+        expect(response.ok(), path).toBe(true);
+        return response.text();
+      }));
+    }
+    expect(await checks.get(path), entry.source).toContain(`id="${anchor}"`);
+  }
+});
 test("composer keeps newlines and IME input, sends once on Enter, and recovers after errors", async ({
   page,
 }) => {
@@ -65,7 +92,7 @@ test("dock persists, assistant streams safe citations, and tours take priority",
             { sources: [] },
             {
               delta:
-                "**Live web research is unavailable.** This answer uses general AI knowledge.\n\nA lunar eclipse occurs when Earth casts its shadow on the Moon.",
+                "A lunar eclipse occurs when Earth casts its shadow on the Moon.",
             },
             { done: true },
           ]
@@ -80,7 +107,7 @@ test("dock persists, assistant streams safe citations, and tours take priority",
             sources: [
               {
                 title: "SQLite",
-                url: "/technologies/sqlite/",
+                url: "/technologies/sqlite/#integration",
                 section: "Overview",
               },
               {
@@ -115,7 +142,9 @@ test("dock persists, assistant streams safe citations, and tours take priority",
   expect((await chip.boundingBox())!.x).toBeLessThan(100);
   await chip.click();
   await page.getByRole("button", { name: "Web Research" }).click();
-  await expect(page.locator(".ask-status")).toContainText("unavailable");
+  await expect(page.locator(".ask-capability")).toHaveText(
+    "General knowledge · Live search offline",
+  );
   await expect(
     page.getByRole("button", { name: "Send message" }),
   ).toBeEnabled();
@@ -126,7 +155,7 @@ test("dock persists, assistant streams safe citations, and tours take priority",
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(
     page.locator(".ask-message.assistant a").first(),
-  ).toHaveAttribute("href", "/technologies/sqlite/");
+  ).toHaveAttribute("href", "/technologies/sqlite/#integration");
   await expect(page.locator(".ask-message.assistant a").nth(1)).toHaveAttribute(
     "href",
     "https://sqlite.org/docs.html",
@@ -154,13 +183,106 @@ test("dock persists, assistant streams safe citations, and tours take priority",
   await input.fill("Explain an unrelated topic: lunar eclipses.");
   await input.press("Enter");
   await expect(page.locator(".ask-message.assistant").last()).toContainText(
-    "Live web research is unavailable",
+    "A lunar eclipse",
   );
   expect(lastRequest?.mode).toBe("web");
-  expect(lastRequest?.history.map((turn) => turn.content)).toContain(
-    "Explain SQLite",
-  );
+  expect(lastRequest?.history).toEqual([]);
   await expect(
     page.locator(".ask-message.assistant").last().locator("a"),
   ).toHaveCount(0);
+});
+
+test("mode workspaces retain drafts, route concurrent replies, and clear independently", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("atlas-tour-seen", "1"));
+  type Request = { mode: string; question: string; history: { content: string }[] };
+  const posts: Request[] = [];
+  let finishAtlas!: () => void;
+  const atlasPending = new Promise<void>((resolve) => (finishAtlas = resolve));
+  let finishWeb!: () => void;
+  const webPending = new Promise<void>((resolve) => (finishWeb = resolve));
+  await page.route("**/api/ask", async (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { enabled: true, webResearch: false } });
+    const request = route.request().postDataJSON() as Request;
+    posts.push(request);
+    if (request.question === "Atlas question") await atlasPending;
+    if (request.question === "Web question") await webPending;
+    if (request.question === "Atlas follow-up")
+      return route.fulfill({ status: 502, json: { error: "Provider failed." } });
+    await route.fulfill({
+      contentType: "application/x-ndjson",
+      body: [
+        { sources: [] },
+        { delta: request.question + " answer" },
+        ...(request.question === "Web follow-up"
+          ? [{ delta: ("\n\nMore background information.").repeat(40) }]
+          : []),
+        { done: true },
+      ]
+        .map((event) => JSON.stringify(event) + "\n")
+        .join(""),
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Ask AI", exact: true }).click();
+  const atlas = page.getByRole("button", { name: "Atlas Knowledge" });
+  const web = page.getByRole("button", { name: "Web Research" });
+  const input = page.locator(".ask-form textarea");
+  const history = page.locator(".ask-history");
+  const status = page.locator(".ask-status");
+  const capability = page.locator(".ask-capability");
+  const send = async (question: string) => {
+    await input.fill(question);
+    await input.press("Enter");
+  };
+  await send("Atlas question");
+  await input.fill("Atlas draft");
+  await web.click();
+  await expect(input).toHaveValue("");
+  await expect(history).toBeEmpty();
+  await send("Web question");
+  await input.fill("Web draft");
+  await expect.poll(() => posts.map(({ mode }) => mode)).toEqual(["atlas", "web"]);
+  expect(posts.map(({ history }) => history)).toEqual([[], []]);
+  finishAtlas();
+  await atlas.click();
+  await expect(history).toContainText("Atlas question answer");
+  await expect(input).toHaveValue("Atlas draft");
+  await expect(capability).toBeHidden();
+  finishWeb();
+  await send("Atlas follow-up");
+  await expect(status).toHaveText("Provider failed.");
+  expect(posts[2].history.map(({ content }) => content)).toEqual([
+    "Atlas question", "Atlas question answer",
+  ]);
+  await web.click();
+  await expect(input).toHaveValue("Web draft");
+  await expect(history).toContainText("Web question answer");
+  await expect(history).not.toContainText("Atlas");
+  await expect(capability).toBeVisible();
+  await expect(status).toHaveText("Response ready.");
+  await send("Web follow-up");
+  await expect(history).toContainText("Web follow-up answer");
+  expect(posts[3].history.map(({ content }) => content)).toEqual([
+    "Web question", "Web question answer",
+  ]);
+  await expect(status).toHaveText("Response ready.");
+  const scroll = page.locator("#ask-panel .ask-scroll");
+  const position = await scroll.evaluate((element) => {
+    element.scrollTop = 70;
+    return element.scrollTop;
+  });
+  expect(position).toBeGreaterThan(0);
+  await atlas.click();
+  await web.click();
+  expect(await scroll.evaluate((element) => element.scrollTop)).toBe(position);
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(history).toBeEmpty();
+  await expect(input).toHaveValue("");
+  await expect(capability).toBeVisible();
+  await atlas.click();
+  await expect(history).toContainText("Atlas question answer");
+  await expect(status).toHaveText("Provider failed.");
 });

@@ -1,16 +1,18 @@
 import { catalog } from "../lib/catalog";
 import { getCollection } from "astro:content";
+import { evidenceLimits, referenceQuestions } from "./references";
 
-export type Source = {
-  title: string;
-  url: string;
-  section: string;
-  text: string;
-  aliases?: string[];
-  related?: string[];
-  official?: string[];
-  kind?: "official";
-};
+import type { Source } from "./retrieval";
+export { retrieve, type Source } from "./retrieval";
+
+export const referenceSources: Source[] = referenceQuestions.map((entry) => ({
+  referenceId: entry.id,
+  title: entry.question,
+  url: entry.source,
+  section: entry.intent,
+  aliases: [...entry.aliases, ...entry.variants],
+  text: entry.answer + "\nEvidence scope: " + evidenceLimits[entry.evidence],
+}));
 
 function describeEvidence(e: {
   claim: string;
@@ -20,16 +22,6 @@ function describeEvidence(e: {
 }) {
   return `${e.claim} [${e.status}; checked ${e.checked}; official source: ${e.source}]`;
 }
-const stop = new Set(
-  "what where when which how with from about that this those these does have should could would tell more some can the and for are you its them they one ones use using need want please explain difference compare versus".split(
-    " ",
-  ),
-);
-const words = (text: string) =>
-  (text.toLowerCase().match(/[a-z0-9]+(?:[+#]+|\.[a-z0-9]+)?/g) || [])
-    .map((word) => word.replace(/(?<=[^sui])s$/, ""))
-    .filter((word) => word.length > 1 && !stop.has(word));
-
 export async function buildKnowledge(): Promise<Source[]> {
   const [{ tech, cats, articles, category }, notes] = await Promise.all([
     catalog(),
@@ -46,7 +38,7 @@ export async function buildKnowledge(): Promise<Source[]> {
     let heading = section;
     for (const part of body.split(/\n(?=#{1,4} )/)) {
       const match = part.match(/^#{1,4} (.+)\n/);
-      if (match) heading = match[1];
+      if (match) heading = match[1].replace(/<[^>]+>/g, "").trim();
       const cleaned = part.replace(/!\[[^\]]*\]\([^)]+\)/g, "").trim();
       for (let offset = 0; offset < cleaned.length; offset += 1050)
         sources.push({
@@ -203,93 +195,5 @@ export async function buildKnowledge(): Promise<Source[]> {
     "Comparison",
     "Compare technologies side by side by purpose, features, license, pricing, deployment, compatibility and limitations. Choose offerings with checkboxes.",
   );
-  return sources;
-}
-
-export function retrieve(
-  sources: Source[],
-  question: string,
-  page: string,
-  previous: string,
-) {
-  const query = new Set(words(question));
-  const followUp =
-    /\b(it|its|they|them|those|that|this|former|latter|same|what about|which one)\b/i.test(
-      question,
-    ) || query.size <= 2;
-  const context = new Set(followUp ? words(previous).slice(0, 32) : []);
-  const expansions = [
-    ["beginner", "getting started", "installation", "prerequisites"],
-    ["license", "licensing", "legal"],
-    ["cost", "pricing", "free tier"],
-    ["requirements", "runtime", "compatibility", "prerequisites"],
-    ["release", "version", "stable", "prerelease"],
-  ];
-  const expanded = new Set(
-    expansions.flatMap((group) => {
-      const tokens = group.flatMap(words);
-      return tokens.some((term) => query.has(term)) ? tokens : [];
-    }),
-  );
-  const current = sources.find((source) => source.url === page);
-  const currentPageQuestion =
-    !!current && /\b(this|here|current)\b/i.test(question);
-  const count = (terms: Set<string>, target: Set<string>) =>
-    [...terms].filter((term) => target.has(term)).length;
-  const ranked = sources
-    .map((source) => {
-      const names = new Set(
-        words([source.title, ...(source.aliases ?? [])].join(" ")),
-      );
-      const headings = new Set(words(source.section));
-      const body = new Set(words(source.text));
-      const relations = new Set(words(source.related?.join(" ") ?? ""));
-      const direct =
-        count(query, names) * 7 +
-        count(query, headings) * 3 +
-        count(query, body) * 1.4 +
-        count(query, relations) * 0.8;
-      const contextual =
-        count(context, names) * 3 + count(context, relations) * 0.4;
-      const local = source.url === page && currentPageQuestion ? 5 : 0;
-      return {
-        source,
-        score:
-          direct +
-          contextual +
-          local +
-          (direct || contextual || local ? count(expanded, headings) * 1.5 : 0),
-      };
-    })
-    .filter(({ score }) => score >= 1.4)
-    .sort((a, b) => b.score - a.score);
-  const selected: Source[] = [];
-  for (const { source } of ranked) {
-    if (selected.filter((entry) => entry.url === source.url).length >= 3)
-      continue;
-    selected.push(source);
-    if (selected.length === 7) break;
-  }
-  const official: Source[] = [];
-  for (const source of selected) {
-    for (const url of source.official ?? []) {
-      if (
-        !/^https:\/\//i.test(url) ||
-        official.some((entry) => entry.url === url)
-      )
-        continue;
-      official.push({
-        title: source.title,
-        section: "Official reference listed by BackendAtlas",
-        url,
-        kind: "official",
-        text:
-          "Official reference listed for " +
-          source.section +
-          ". Its live contents were not fetched. Cite the Atlas excerpt for the recorded claim.",
-      });
-      if (official.length === 4) return [...selected, ...official];
-    }
-  }
-  return [...selected, ...official];
+  return [...sources, ...referenceSources];
 }

@@ -80,6 +80,7 @@ import "../styles/assistant.css";
       </div>
       <div class="ask-history" aria-label="Conversation"></div>
     </div>
+    <p class="ask-capability" hidden>General knowledge · Live search offline</p>
     <p class="ask-status" role="status"></p>
     <form class="ask-form">
       <textarea
@@ -114,6 +115,7 @@ import "../styles/assistant.css";
     .then((r) => (r.ok ? r.json() : null))
     .then((config) => {
       if (!config?.enabled) return;
+      dock.dataset.webResearch = String(config.webResearch === true);
       return import("../assistant/dock").then((module) =>
         module.mountDock(dock, launcher, work),
       );

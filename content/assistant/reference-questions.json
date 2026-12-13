@@ -1,0 +1,1503 @@
+[
+  {
+    "id": 1,
+    "category": "Beginner understanding",
+    "question": "What is backend and why do I need it?",
+    "intent": "explain architecture",
+    "aliases": [
+      "server-side logic"
+    ],
+    "variants": [
+      "Why add a server to a website?"
+    ],
+    "source": "/fundamentals/apis/#follow-the-data",
+    "evidence": "documented",
+    "answer": "A backend runs trusted operations such as checking permissions, writing shared records and using service credentials. Add one when a browser cannot safely do a task itself. A public static site can often use static hosting alone."
+  },
+  {
+    "id": 2,
+    "category": "Beginner understanding",
+    "question": "I already made my frontend, what should I do next?",
+    "intent": "plan first integration",
+    "aliases": [
+      "existing UI"
+    ],
+    "variants": [
+      "First server feature for a finished frontend"
+    ],
+    "source": "/stacks/self-hosted/#connect-a-browser-to-the-api",
+    "evidence": "tested-example",
+    "answer": "Pick one real action in your existing UI, define the request and response, then wire that action to a backend route. The notes blueprint demonstrates sending a form and reading back its saved record. Keep the existing UI and replace one mock at a time."
+  },
+  {
+    "id": 3,
+    "category": "Beginner understanding",
+    "question": "Can my website work without a backend?",
+    "intent": "decide if a server is needed",
+    "aliases": [
+      "static site"
+    ],
+    "variants": [
+      "Do static pages need server code?"
+    ],
+    "source": "/fundamentals/apis/#follow-the-data",
+    "evidence": "documented",
+    "answer": "A portfolio or documentation site can serve prebuilt files. Shared accounts, protected writes or private credentials require a trusted service somewhere, even if it is provided by a third party."
+  },
+  {
+    "id": 4,
+    "category": "Beginner understanding",
+    "question": "What is the difference between frontend and backend?",
+    "intent": "compare layers",
+    "aliases": [
+      "client versus server"
+    ],
+    "variants": [
+      "What belongs in the browser versus the server?"
+    ],
+    "source": "/fundamentals/apis/#follow-the-data",
+    "evidence": "documented",
+    "answer": "The frontend displays the interface and sends requests. The backend enforces rules and talks to storage or third-party services. Browser validation improves feedback, while the server validates again before accepting data."
+  },
+  {
+    "id": 5,
+    "category": "Beginner understanding",
+    "question": "What exactly is an API?",
+    "intent": "define an API",
+    "aliases": [
+      "HTTP contract"
+    ],
+    "variants": [
+      "What is an endpoint contract?"
+    ],
+    "source": "/fundamentals/apis/#follow-the-data",
+    "evidence": "documented",
+    "answer": "An API is an agreed interface between programs. For HTTP, specify the method, URL, input, response and error statuses. The notes example posts a title and returns an ID that the browser can use for a later read."
+  },
+  {
+    "id": 6,
+    "category": "Beginner understanding",
+    "question": "Why do websites need databases?",
+    "intent": "explain persistence",
+    "aliases": [
+      "durable state"
+    ],
+    "variants": [
+      "Why store records outside app memory?"
+    ],
+    "source": "/fundamentals/databases/#how-it-works",
+    "evidence": "documented",
+    "answer": "A database keeps records available beyond a process restart and lets the application query and update them under defined constraints. Choose a storage model based on how records are read and written. Cache and process memory alone cannot substitute for durable records."
+  },
+  {
+    "id": 7,
+    "category": "Beginner understanding",
+    "question": "What happens when I submit a form on a website?",
+    "intent": "trace a form submission",
+    "aliases": [
+      "JSON payload"
+    ],
+    "variants": [
+      "Where does a submit button send data?"
+    ],
+    "source": "/stacks/self-hosted/#implement-the-notes-api",
+    "evidence": "tested-example",
+    "answer": "In the notes blueprint the browser posts JSON, Flask validates the title, and SQLite saves it. The server returns a new ID on success or a validation error for invalid input. Inspect the request and response in the browser Network panel."
+  },
+  {
+    "id": 8,
+    "category": "Beginner understanding",
+    "question": "What is a backend framework?",
+    "intent": "define web framework",
+    "aliases": [
+      "routing middleware"
+    ],
+    "variants": [
+      "What does a web framework do for me?"
+    ],
+    "source": "/technologies/flask/#overview",
+    "evidence": "documented",
+    "answer": "A web framework maps requests to handlers and helps parse inputs and return responses. Flask offers a small Python routing layer. Express uses Node middleware, and Fastify lets routes declare schemas. Database and authentication choices are separate."
+  },
+  {
+    "id": 9,
+    "category": "Beginner understanding",
+    "question": "I don't know anything about backend, where should I start?",
+    "intent": "choose a first exercise",
+    "aliases": [
+      "beginner path"
+    ],
+    "variants": [
+      "What backend project should I learn first?"
+    ],
+    "source": "/stacks/self-hosted/#run-and-verify-locally",
+    "evidence": "tested-example",
+    "answer": "Start with one local route and one record. Run the notes example, check its health endpoint, submit a title, and retrieve it by ID. Once that works, change one field and verify the round trip again."
+  },
+  {
+    "id": 10,
+    "category": "Beginner understanding",
+    "question": "Explain how frontend, backend and database communicate with each other.",
+    "intent": "trace browser server storage",
+    "aliases": [
+      "data flow"
+    ],
+    "variants": [
+      "How does a browser read rows through an API?"
+    ],
+    "source": "/stacks/self-hosted/#components-and-data-flow",
+    "evidence": "tested-example",
+    "answer": "The browser sends HTTP to Flask. The handler validates the input, queries SQLite through a server-side connection, and returns JSON. The browser renders the response and never needs direct access to the database file."
+  },
+  {
+    "id": 11,
+    "category": "Backend frameworks",
+    "question": "What is Flask used for?",
+    "intent": "explain Flask use cases",
+    "aliases": [
+      "Python web microframework"
+    ],
+    "variants": [
+      "What can I build with Flask?"
+    ],
+    "source": "/technologies/flask/#integration",
+    "evidence": "tested-example",
+    "answer": "Flask is a Python framework for HTTP routes, APIs and server-rendered pages. The tested Atlas quick start serves a health route. The notes blueprint adds SQLite persistence. Production serving and access rules are outside the quick start."
+  },
+  {
+    "id": 12,
+    "category": "Backend frameworks",
+    "question": "What is Express JS?",
+    "intent": "introduce Express",
+    "aliases": [
+      "Express.js middleware"
+    ],
+    "variants": [
+      "What does Node Express provide?"
+    ],
+    "source": "/technologies/express/#integration",
+    "evidence": "tested-example",
+    "answer": "Express is a Node.js framework that composes middleware and route handlers. Use it for APIs or server-rendered apps where you want to choose the validation and data layers yourself. The Atlas quick start verifies a small HTTP service."
+  },
+  {
+    "id": 13,
+    "category": "Backend frameworks",
+    "question": "What is Fastify and why should I use it?",
+    "intent": "assess Fastify fit",
+    "aliases": [
+      "JSON Schema plugins"
+    ],
+    "variants": [
+      "Why choose Fastify for JSON endpoints?"
+    ],
+    "source": "/technologies/fastify/#integration",
+    "evidence": "tested-example",
+    "answer": "Fastify is a Node.js framework suited to JSON APIs with route schemas and scoped plugins. Choose it when that structure fits the team. Verify plugin compatibility and test invalid payloads before migrating an existing service."
+  },
+  {
+    "id": 14,
+    "category": "Backend frameworks",
+    "question": "Which backend framework is easiest for beginners?",
+    "intent": "choose beginner framework",
+    "aliases": [
+      "learning curve"
+    ],
+    "variants": [
+      "Should a beginner start with Python or Node?"
+    ],
+    "source": "/technologies/flask/#overview",
+    "evidence": "supplementary",
+    "answer": "Use the language and tools you already understand. Flask is a small starting point for Python. Express is familiar if you already use JavaScript. Compare them by building and testing one endpoint, since ease depends on your background."
+  },
+  {
+    "id": 15,
+    "category": "Backend frameworks",
+    "question": "What is the difference between Flask and Express?",
+    "intent": "compare Flask and Express",
+    "aliases": [
+      "Python versus Node"
+    ],
+    "variants": [
+      "How do Flask and Express differ?"
+    ],
+    "source": "/technologies/express/#integration",
+    "evidence": "documented",
+    "answer": "Flask is Python and commonly deployed as WSGI. Express runs on Node.js and composes route middleware. Both can return the same HTTP API. The practical difference is the runtime, package ecosystem and hosting you will maintain."
+  },
+  {
+    "id": 16,
+    "category": "Backend frameworks",
+    "question": "Express or Fastify which one is better?",
+    "intent": "choose Node framework",
+    "aliases": [
+      "schema validation"
+    ],
+    "variants": [
+      "Should my existing Express app move to Fastify?"
+    ],
+    "source": "/technologies/fastify/#integration",
+    "evidence": "documented",
+    "answer": "Keep Express when its middleware already meets your requirements. Evaluate Fastify if built-in schema-based validation or plugin encapsulation solves a concrete problem. Port one route and compare validation, error bodies and plugin behavior first."
+  },
+  {
+    "id": 17,
+    "category": "Backend frameworks",
+    "question": "Can I use Flask with a React frontend?",
+    "intent": "connect React to Flask",
+    "aliases": [
+      "cross-origin React fetch"
+    ],
+    "variants": [
+      "Can my React UI call a Python API?"
+    ],
+    "source": "/stacks/self-hosted/#adapt-this-to-your-existing-frontend",
+    "evidence": "supplementary",
+    "answer": "Yes. Keep React in the browser and call Flask over HTTP using the existing request layer. Use a same-origin proxy when possible or configure an explicit allowed origin. The demonstrated client is plain browser JavaScript. A React-specific build was not tested."
+  },
+  {
+    "id": 18,
+    "category": "Backend frameworks",
+    "question": "Do I need Node.js to use Express?",
+    "intent": "identify Express runtime",
+    "aliases": [
+      "Node requirement"
+    ],
+    "variants": [
+      "Can Express run in browser JavaScript?"
+    ],
+    "source": "/technologies/express/#integration",
+    "evidence": "documented",
+    "answer": "The Express setup documented in Atlas runs on Node.js, outside the browser. Check the installed Express major version and its runtime requirement. The profile quick start is pinned to a particular tested environment."
+  },
+  {
+    "id": 19,
+    "category": "Backend frameworks",
+    "question": "Can Flask handle multiple users?",
+    "intent": "assess Flask concurrency",
+    "aliases": [
+      "workers concurrent clients"
+    ],
+    "variants": [
+      "Can several people use my Flask service?"
+    ],
+    "source": "/stacks/self-hosted/#production-readiness",
+    "evidence": "supplementary",
+    "answer": "Flask apps can serve concurrent requests through a suitable production WSGI server. Capacity depends on workers, workload and storage. SQLite writes still serialize. Exercise your target workload and access controls because the local notes blueprint does not establish user capacity."
+  },
+  {
+    "id": 20,
+    "category": "Backend frameworks",
+    "question": "I know Python but not JavaScript, which backend should I choose?",
+    "intent": "select Python backend",
+    "aliases": [
+      "Python skills"
+    ],
+    "variants": [
+      "I only know Python. What server should I build?"
+    ],
+    "source": "/technologies/flask/#overview",
+    "evidence": "documented",
+    "answer": "Start with Flask if a small Python HTTP API meets your needs. Your frontend can still call the API through standard HTTP. Preserve an existing working backend unless the language change gives you a clear benefit."
+  },
+  {
+    "id": 21,
+    "category": "Databases",
+    "question": "What is PostgreSQL?",
+    "intent": "define PostgreSQL",
+    "aliases": [
+      "Postgres database server"
+    ],
+    "variants": [
+      "What kind of database is Postgres?"
+    ],
+    "source": "/technologies/postgresql/#overview",
+    "evidence": "documented",
+    "answer": "PostgreSQL is a relational database server accessed through a client connection. It is useful when multiple applications or instances need shared data, transactions and database roles. Plan who runs the server and how connections and backups are managed."
+  },
+  {
+    "id": 22,
+    "category": "Databases",
+    "question": "What is SQLite?",
+    "intent": "define SQLite",
+    "aliases": [
+      "embedded SQL file database"
+    ],
+    "variants": [
+      "What does SQLite store?"
+    ],
+    "source": "/technologies/sqlite/#overview",
+    "evidence": "documented",
+    "answer": "SQLite is an embedded relational database. An application opens a local file through a library, optionally using memory for disposable tests. It is convenient for self-contained deployments where the data and write workload fit one host."
+  },
+  {
+    "id": 23,
+    "category": "Databases",
+    "question": "PostgreSQL vs SQLite which one should I use?",
+    "intent": "choose a relational database",
+    "aliases": [
+      "SQLite versus Postgres"
+    ],
+    "variants": [
+      "Which database fits a small app or several replicas?"
+    ],
+    "source": "/guides/python-sqlite/#decide-whether-sqlite-fits",
+    "evidence": "documented",
+    "answer": "Use SQLite when one host can keep a durable local file and writes are modest. Choose PostgreSQL when instances need shared storage, central roles or more overlapping writes. Validate the deployment storage and concurrency requirements before choosing."
+  },
+  {
+    "id": 24,
+    "category": "Databases",
+    "question": "Can I use SQLite for my first website?",
+    "intent": "assess first website storage",
+    "aliases": [
+      "starter database"
+    ],
+    "variants": [
+      "Is SQLite enough for a beginner web app?"
+    ],
+    "source": "/guides/python-sqlite/#decide-whether-sqlite-fits",
+    "evidence": "tested-example",
+    "answer": "SQLite works for a small single-host app with a persistent volume and modest writes. Start with a sample record, read it after restart and keep a backup. Reassess if you need independent replicas or sustained concurrent writes."
+  },
+  {
+    "id": 25,
+    "category": "Databases",
+    "question": "Does SQLite need a separate database server?",
+    "intent": "identify SQLite runtime",
+    "aliases": [
+      "embedded database process"
+    ],
+    "variants": [
+      "Do I run a SQLite service?"
+    ],
+    "source": "/technologies/sqlite/#overview",
+    "evidence": "documented",
+    "answer": "The application opens SQLite through an embedded library, so there is no separate SQLite daemon. With Python, the documented example uses the standard sqlite3 module. Verify that the app can write to the intended directory."
+  },
+  {
+    "id": 26,
+    "category": "Databases",
+    "question": "How do I connect Python to SQLite?",
+    "intent": "implement Python SQLite",
+    "aliases": [
+      "sqlite3 parameter binding"
+    ],
+    "variants": [
+      "Open a SQLite file from Python and read a row"
+    ],
+    "source": "/guides/python-sqlite/#write-and-read-a-record",
+    "evidence": "tested-example",
+    "answer": "Use sqlite3.connect with an explicit file path, initialize the table and execute parameterized INSERT and SELECT statements. Commit the write and close the connection. The Atlas fixture verifies that the new row can be read."
+  },
+  {
+    "id": 27,
+    "category": "Databases",
+    "question": "How can I verify my PostgreSQL connection?",
+    "intent": "verify Postgres connection",
+    "aliases": [
+      "psql smoke test"
+    ],
+    "variants": [
+      "How do I check the database and application role?"
+    ],
+    "source": "/guides/postgres-connection/#verify-a-transaction",
+    "evidence": "unverified-example",
+    "answer": "Run psql against the same host, port, database and role as the app. Check current_database() and current_user, then run the guide’s temporary transaction and verify the read before rollback. The guide is documented but unverified on a live server."
+  },
+  {
+    "id": 28,
+    "category": "Databases",
+    "question": "Will my SQLite data disappear when I restart my server?",
+    "intent": "verify SQLite durability",
+    "aliases": [
+      "restart persistence"
+    ],
+    "variants": [
+      "Does reboot erase my SQLite file?"
+    ],
+    "source": "/stacks/self-hosted/#run-and-verify-locally",
+    "evidence": "tested-example",
+    "answer": "A committed SQLite record survives a process restart when the same durable file is reopened. In-memory databases and ephemeral deploy files do not persist across their lifetimes. Create a sample note and retrieve its ID after restart."
+  },
+  {
+    "id": 29,
+    "category": "Databases",
+    "question": "Can multiple users write to SQLite at the same time?",
+    "intent": "explain write contention",
+    "aliases": [
+      "single writer lock"
+    ],
+    "variants": [
+      "Does SQLite accept simultaneous writes?"
+    ],
+    "source": "/stacks/self-hosted/#sqlite-storage",
+    "evidence": "documented",
+    "answer": "Clients can submit writes concurrently, but only one write transaction writes at a time. Keep transactions short and verify how the app behaves under concurrent load. Consider PostgreSQL when serialized writes become a measured bottleneck."
+  },
+  {
+    "id": 30,
+    "category": "Databases",
+    "question": "When should I migrate from SQLite to PostgreSQL?",
+    "intent": "decide when to migrate",
+    "aliases": [
+      "database scaling"
+    ],
+    "variants": [
+      "When is SQLite no longer a good fit?"
+    ],
+    "source": "/guides/python-sqlite/#decide-whether-sqlite-fits",
+    "evidence": "supplementary",
+    "answer": "Move when persistent local storage no longer fits deployment, instances need a shared database, or measured write contention keeps growing. Inventory schema and queries, migrate a copy, and verify counts and representative reads and writes before cutover. Atlas does not give a universal traffic threshold."
+  },
+  {
+    "id": 31,
+    "category": "ORMs and database integration",
+    "question": "What is an ORM and why do we need it?",
+    "intent": "explain object mapping",
+    "aliases": [
+      "ORM versus driver"
+    ],
+    "variants": [
+      "Why map tables to objects?"
+    ],
+    "source": "/fundamentals/orms/#how-it-works",
+    "evidence": "documented",
+    "answer": "An ORM maps application entities to tables and helps compose queries. It can reduce repetitive mapping, but you still need to understand SQL, constraints and transactions. A driver with direct parameterized SQL is sufficient for many small applications."
+  },
+  {
+    "id": 32,
+    "category": "ORMs and database integration",
+    "question": "What is Prisma used for?",
+    "intent": "explain Prisma",
+    "aliases": [
+      "generated client"
+    ],
+    "variants": [
+      "What does a Prisma schema produce?"
+    ],
+    "source": "/technologies/prisma/#integration",
+    "evidence": "tested-example",
+    "answer": "Prisma ORM generates a database client from a schema. Atlas tests a pinned Prisma 7 setup that creates a disposable SQLite fixture, performs an upsert and reads it back. Configuration differs across major versions."
+  },
+  {
+    "id": 33,
+    "category": "ORMs and database integration",
+    "question": "What is Drizzle ORM?",
+    "intent": "explain Drizzle",
+    "aliases": [
+      "typed SQL-style ORM"
+    ],
+    "variants": [
+      "How close is Drizzle to writing SQL?"
+    ],
+    "source": "/technologies/drizzle/#integration",
+    "evidence": "tested-example",
+    "answer": "Drizzle represents tables in application code and exposes SQL-like typed queries. The Atlas quick start uses better-sqlite3 to insert and read a row in memory. It checks query behavior, not persistent deployment."
+  },
+  {
+    "id": 34,
+    "category": "ORMs and database integration",
+    "question": "What is SQLAlchemy?",
+    "intent": "explain SQLAlchemy",
+    "aliases": [
+      "Python Core and ORM"
+    ],
+    "variants": [
+      "What does SQLAlchemy add to Python?"
+    ],
+    "source": "/technologies/sqlalchemy/#integration",
+    "evidence": "tested-example",
+    "answer": "SQLAlchemy provides a Python SQL toolkit and an ORM. The Atlas quick start uses Core with SQLite to execute statements and read a row. That test demonstrates database access without claiming to cover ORM session management."
+  },
+  {
+    "id": 35,
+    "category": "ORMs and database integration",
+    "question": "Prisma vs Drizzle which one is better for my project?",
+    "intent": "choose a TypeScript ORM",
+    "aliases": [
+      "Prisma versus Drizzle"
+    ],
+    "variants": [
+      "Should our team use a generated client or SQL-like queries?"
+    ],
+    "source": "/technologies/drizzle/#integration",
+    "evidence": "documented",
+    "answer": "Choose Prisma if schema-driven generation suits the team. Choose Drizzle if you prefer code-defined tables and SQL-like queries. Test your target driver, migration workflow and one representative query before replacing a working data layer."
+  },
+  {
+    "id": 36,
+    "category": "ORMs and database integration",
+    "question": "Can I use Prisma with Express?",
+    "intent": "assess Express Prisma compatibility",
+    "aliases": [
+      "Node integration"
+    ],
+    "variants": [
+      "Can my Express routes call Prisma Client?"
+    ],
+    "source": "/technologies/express/#integration",
+    "evidence": "documented",
+    "answer": "Express handlers can call Prisma Client when the Node version, generated client and adapter fit the project. Create one client for the process, keep configuration server-side and test a database-backed route. Atlas documents the pairing and tests the isolated Prisma SQLite example."
+  },
+  {
+    "id": 37,
+    "category": "ORMs and database integration",
+    "question": "How can I connect Flask with SQLAlchemy?",
+    "intent": "integrate Flask and SQLAlchemy",
+    "aliases": [
+      "request session cleanup"
+    ],
+    "variants": [
+      "How should Flask handlers use an ORM session?"
+    ],
+    "source": "/technologies/flask/#integration",
+    "evidence": "documented",
+    "answer": "Create the engine from server configuration and use a bounded connection or session for each operation. Commit successful writes, roll back failures and release resources. Verify a read and write through a Flask route. Atlas documents the integration scope, with a separate tested SQLAlchemy fixture."
+  },
+  {
+    "id": 38,
+    "category": "ORMs and database integration",
+    "question": "Can Prisma work with SQLite?",
+    "intent": "verify Prisma SQLite support",
+    "aliases": [
+      "SQLite adapter"
+    ],
+    "variants": [
+      "Does Prisma 7 support a local file database?"
+    ],
+    "source": "/technologies/prisma/#integration",
+    "evidence": "tested-example",
+    "answer": "The Atlas Prisma 7 fixture uses a matching better-sqlite3 adapter with a disposable local database. Follow the pinned setup to generate the client, upsert a row and read it back. Choose durable storage separately for a deployed app."
+  },
+  {
+    "id": 39,
+    "category": "ORMs and database integration",
+    "question": "Can I use Drizzle with Fastify?",
+    "intent": "assess Fastify Drizzle compatibility",
+    "aliases": [
+      "plugin lifecycle"
+    ],
+    "variants": [
+      "Can I add Drizzle to an existing Fastify app?"
+    ],
+    "source": "/technologies/fastify/#integration",
+    "evidence": "documented",
+    "answer": "Fastify handlers can use Drizzle through the appropriate driver, with connection setup and cleanup owned by the app or a plugin. Verify your Fastify, Node and driver versions together. The tested Drizzle fixture verifies SQLite access independently of Fastify."
+  },
+  {
+    "id": 40,
+    "category": "ORMs and database integration",
+    "question": "Do I really need an ORM or can I write SQL directly?",
+    "intent": "choose SQL or ORM",
+    "aliases": [
+      "parameterized SQL"
+    ],
+    "variants": [
+      "Can I skip ORM dependencies?"
+    ],
+    "source": "/guides/python-sqlite/#write-and-read-a-record",
+    "evidence": "tested-example",
+    "answer": "Yes. Start with parameterized SQL and explicit transactions if the schema and queries are small. The Python guide demonstrates a write and read without an ORM. Consider an ORM when mapping, migrations or complex query composition warrant it."
+  },
+  {
+    "id": 41,
+    "category": "Frontend-to-backend integration",
+    "question": "How do I connect my frontend to a backend?",
+    "intent": "integrate existing frontend",
+    "aliases": [
+      "fetch API wiring"
+    ],
+    "variants": [
+      "Wire UI controls to a server route"
+    ],
+    "source": "/stacks/self-hosted/#connect-a-browser-to-the-api",
+    "evidence": "tested-example",
+    "answer": "Identify one existing UI action and confirm the API method, path and JSON shape. Call it with fetch, handle loading and non-success responses, then verify the request in DevTools. The notes blueprint demonstrates the complete browser round trip."
+  },
+  {
+    "id": 42,
+    "category": "Frontend-to-backend integration",
+    "question": "I made a website using Lovable, how do I add a backend?",
+    "intent": "extend a Lovable project",
+    "aliases": [
+      "generated frontend"
+    ],
+    "variants": [
+      "Add a server to my Lovable UI"
+    ],
+    "source": "/stacks/self-hosted/#adapt-this-to-your-existing-frontend",
+    "evidence": "supplementary",
+    "answer": "Inspect the exported project for an existing backend, network layer and deployment settings. Keep the UI and add one API call at the existing data boundary. Atlas demonstrates this workflow with a plain browser and Flask, without a tested Lovable deployment."
+  },
+  {
+    "id": 43,
+    "category": "Frontend-to-backend integration",
+    "question": "How do I send frontend form data to Flask?",
+    "intent": "submit form JSON to Flask",
+    "aliases": [
+      "POST JSON form"
+    ],
+    "variants": [
+      "How do I POST a title from a browser?"
+    ],
+    "source": "/stacks/self-hosted/#connect-a-browser-to-the-api",
+    "evidence": "tested-example",
+    "answer": "Handle the form submit event and call fetch with POST, a JSON body and Content-Type application/json. Flask should check the title before inserting it. Test both a valid title and an empty title, and check the expected status and returned ID."
+  },
+  {
+    "id": 44,
+    "category": "Frontend-to-backend integration",
+    "question": "How can I store submitted form data in a database?",
+    "intent": "persist form data",
+    "aliases": [
+      "server-side insert"
+    ],
+    "variants": [
+      "How do I save records from a form?"
+    ],
+    "source": "/stacks/self-hosted/#implement-the-notes-api",
+    "evidence": "tested-example",
+    "answer": "Validate submitted fields on the server, bind them as query parameters and commit the insert. Return the created ID only after success. Use that ID in a separate read to verify the write before adding more fields."
+  },
+  {
+    "id": 45,
+    "category": "Frontend-to-backend integration",
+    "question": "How do I retrieve database records and display them on my website?",
+    "intent": "render API records",
+    "aliases": [
+      "read by ID"
+    ],
+    "variants": [
+      "How do I show a saved row in the UI?"
+    ],
+    "source": "/stacks/self-hosted/#connect-a-browser-to-the-api",
+    "evidence": "tested-example",
+    "answer": "Have the backend query by ID and return JSON. Fetch it and render the returned fields using textContent or your framework’s escaped text binding. Test an existing ID and a missing ID, keeping a useful error or empty state."
+  },
+  {
+    "id": 46,
+    "category": "Frontend-to-backend integration",
+    "question": "How do I connect my browser to a backend API?",
+    "intent": "call an API from browser",
+    "aliases": [
+      "same origin fetch"
+    ],
+    "variants": [
+      "How do browser requests reach my API?"
+    ],
+    "source": "/stacks/self-hosted/#connect-a-browser-to-the-api",
+    "evidence": "tested-example",
+    "answer": "Use a relative URL if the UI and API share an origin. When origins differ, configure the server for the intended origin or proxy through the UI host. Check the method, status and payload in DevTools before changing code."
+  },
+  {
+    "id": 47,
+    "category": "Frontend-to-backend integration",
+    "question": "What is a GET request and a POST request?",
+    "intent": "compare HTTP methods",
+    "aliases": [
+      "read versus create"
+    ],
+    "variants": [
+      "When do I use HTTP GET or POST?"
+    ],
+    "source": "/fundamentals/apis/#follow-the-data",
+    "evidence": "documented",
+    "answer": "Use GET to read a resource and POST to submit a request that may create or change state. In the notes example POST creates a note and GET reads it by ID. Use the API’s documented contract for caching and retries."
+  },
+  {
+    "id": 48,
+    "category": "Frontend-to-backend integration",
+    "question": "How do I know if my backend is actually running?",
+    "intent": "verify backend process",
+    "aliases": [
+      "health endpoint curl"
+    ],
+    "variants": [
+      "Can I check the API without my frontend?"
+    ],
+    "source": "/stacks/self-hosted/#run-and-verify-locally",
+    "evidence": "tested-example",
+    "answer": "Start the process and request its health route directly. The notes blueprint expects GET /health to return HTTP 200 with a status value of ok. A passing health check proves the process answers, so follow it with a real write and read."
+  },
+  {
+    "id": 49,
+    "category": "Frontend-to-backend integration",
+    "question": "How do I connect an existing frontend without rebuilding it?",
+    "intent": "preserve existing UI",
+    "aliases": [
+      "replace mock data"
+    ],
+    "variants": [
+      "How can I keep my UI when adding live data?"
+    ],
+    "source": "/stacks/self-hosted/#adapt-this-to-your-existing-frontend",
+    "evidence": "documented",
+    "answer": "Locate mock data or the existing data adapter and replace one call at that boundary. Keep components and styles, and add explicit loading, success and error states. Smoke-test the old interactions after wiring the request."
+  },
+  {
+    "id": 50,
+    "category": "Frontend-to-backend integration",
+    "question": "Show me a simple working frontend, backend and database example.",
+    "intent": "run a full stack example",
+    "aliases": [
+      "Flask SQLite browser demo"
+    ],
+    "variants": [
+      "Give me a runnable example across all three layers"
+    ],
+    "source": "/stacks/self-hosted/#run-and-verify-locally",
+    "evidence": "tested-example",
+    "answer": "Use Single-host notes. Run Flask with a writable instance directory, open the supplied browser client and submit a title. Retrieve the returned ID, try an invalid request, then restart and fetch the same ID again. The tested environment is documented in the blueprint."
+  },
+  {
+    "id": 51,
+    "category": "Authentication and security",
+    "question": "What is authentication?",
+    "intent": "define authentication",
+    "aliases": [
+      "identity login"
+    ],
+    "variants": [
+      "What does authenticating a user prove?"
+    ],
+    "source": "/fundamentals/authentication/#how-it-works",
+    "evidence": "documented",
+    "answer": "Authentication establishes who is making a request, typically through a verified session or token. A valid identity alone says nothing about which records or actions are permitted."
+  },
+  {
+    "id": 52,
+    "category": "Authentication and security",
+    "question": "What is the difference between authentication and authorization?",
+    "intent": "distinguish authorization",
+    "aliases": [
+      "permissions AuthN AuthZ"
+    ],
+    "variants": [
+      "What is the difference between identity and access rights?"
+    ],
+    "source": "/fundamentals/authentication/#how-it-works",
+    "evidence": "documented",
+    "answer": "Authentication checks who the caller is. Authorization checks whether that caller may perform this particular action on this resource. A signed-in user should still be denied another user’s private record."
+  },
+  {
+    "id": 53,
+    "category": "Authentication and security",
+    "question": "How does a login system work?",
+    "intent": "trace login",
+    "aliases": [
+      "credentials session"
+    ],
+    "variants": [
+      "How does sign-in work on the server?"
+    ],
+    "source": "/fundamentals/authentication/#how-it-works",
+    "evidence": "documented",
+    "answer": "A server verifies credentials or uses an identity provider, creates a session or issues a token, then validates it on later requests. Plan expiry and logout and test invalid credentials and expired sessions. Atlas provides the flow, with no production login implementation in the notes demo."
+  },
+  {
+    "id": 54,
+    "category": "Authentication and security",
+    "question": "How do I protect my backend API?",
+    "intent": "protect an API",
+    "aliases": [
+      "access validation limits"
+    ],
+    "variants": [
+      "How do I harden an HTTP endpoint?"
+    ],
+    "source": "/fundamentals/security/#practical-example",
+    "evidence": "documented",
+    "answer": "Use HTTPS, validate input, enforce identity and per-resource permissions, and limit resource use. Keep internal errors and credentials out of responses. Test invalid, unauthenticated and unauthorized requests independently."
+  },
+  {
+    "id": 55,
+    "category": "Authentication and security",
+    "question": "What are environment variables?",
+    "intent": "explain runtime configuration",
+    "aliases": [
+      "env vars"
+    ],
+    "variants": [
+      "What are environment settings used for?"
+    ],
+    "source": "/fundamentals/environment/#how-it-works",
+    "evidence": "documented",
+    "answer": "Environment variables are values supplied to a process at startup, such as a database URL or service port. Validate required configuration early and keep environment-specific values out of source code."
+  },
+  {
+    "id": 56,
+    "category": "Authentication and security",
+    "question": "Where should I store my database password?",
+    "intent": "store database credentials",
+    "aliases": [
+      "secret injection"
+    ],
+    "variants": [
+      "Where should a deployed app get its password?"
+    ],
+    "source": "/fundamentals/environment/#how-it-works",
+    "evidence": "documented",
+    "answer": "Use the host’s secret manager or protected runtime configuration to inject credentials into the backend. Use a limited database role and keep passwords out of Git, logs and frontend bundles. Rotate any credential already exposed."
+  },
+  {
+    "id": 57,
+    "category": "Authentication and security",
+    "question": "Can I put my API key in frontend JavaScript?",
+    "intent": "protect private API keys",
+    "aliases": [
+      "browser bundle secrets"
+    ],
+    "variants": [
+      "Can a browser hide my service token?"
+    ],
+    "source": "/fundamentals/environment/#how-it-works",
+    "evidence": "documented",
+    "answer": "Treat anything shipped to browser JavaScript as public. Put a private key on the server and have the browser call a restricted backend endpoint. An explicitly publishable identifier is a different kind of credential."
+  },
+  {
+    "id": 58,
+    "category": "Authentication and security",
+    "question": "How can I prevent SQL injection in Python?",
+    "intent": "prevent SQL injection in Python",
+    "aliases": [
+      "placeholders bind parameters"
+    ],
+    "variants": [
+      "How do I pass user input safely to sqlite3?"
+    ],
+    "source": "/guides/python-sqlite/#write-and-read-a-record",
+    "evidence": "tested-example",
+    "answer": "Use sqlite3 placeholders and pass values separately, such as execute(\"SELECT title FROM notes WHERE id = ?\", (note_id,)). For identifiers or sort columns, choose from an allowlist because placeholders bind values only. Verify input handling without exposing real data."
+  },
+  {
+    "id": 59,
+    "category": "Authentication and security",
+    "question": "How do I stop unauthorized users from accessing private data?",
+    "intent": "enforce ownership",
+    "aliases": [
+      "resource access check"
+    ],
+    "variants": [
+      "How do I protect one user’s records from another?"
+    ],
+    "source": "/fundamentals/authentication/#how-it-works",
+    "evidence": "documented",
+    "answer": "Validate the caller’s session and authorize the target object on the server before returning or updating it. Scope the lookup to the caller’s owner or tenant ID. Test as two users and confirm cross-account reads and writes fail."
+  },
+  {
+    "id": 60,
+    "category": "Authentication and security",
+    "question": "What security checks should I perform before deploying my backend?",
+    "intent": "review deployment security",
+    "aliases": [
+      "release security checklist"
+    ],
+    "variants": [
+      "What should I check before opening an API to the public?"
+    ],
+    "source": "/fundamentals/security/#practical-example",
+    "evidence": "documented",
+    "answer": "Check TLS, secret handling, input limits, authorization, safe database queries, dependency maintenance and production error handling. Exercise failure paths and verify that logs omit sensitive data. Add backup and restore checks for persistent data."
+  },
+  {
+    "id": 61,
+    "category": "Architecture and backend stacks",
+    "question": "What is a backend stack?",
+    "intent": "define a backend stack",
+    "aliases": [
+      "server runtime storage"
+    ],
+    "variants": [
+      "What components make up the server side?"
+    ],
+    "source": "/stacks/self-hosted/#components-and-data-flow",
+    "evidence": "documented",
+    "answer": "A stack is the set of components you run to deliver the application. For Single-host notes it is Flask, SQLite and the browser client, with one host holding the database file. More components should correspond to concrete requirements."
+  },
+  {
+    "id": 62,
+    "category": "Architecture and backend stacks",
+    "question": "What is the Single-host notes blueprint?",
+    "intent": "explain the Atlas notes blueprint",
+    "aliases": [
+      "self-hosted CRUD"
+    ],
+    "variants": [
+      "What does the notes blueprint demonstrate?"
+    ],
+    "source": "/stacks/self-hosted/#components-and-data-flow",
+    "evidence": "tested-example",
+    "answer": "Single-host notes demonstrates creating a note through Flask, storing it in SQLite and retrieving it by ID from a browser. Atlas tested the local flow and restart persistence. The demo does not include production authentication."
+  },
+  {
+    "id": 63,
+    "category": "Architecture and backend stacks",
+    "question": "Which backend stack should I use for a simple notes application?",
+    "intent": "choose notes stack",
+    "aliases": [
+      "small notes app"
+    ],
+    "variants": [
+      "What should I use for a local notes prototype?"
+    ],
+    "source": "/stacks/self-hosted/#components-and-data-flow",
+    "evidence": "tested-example",
+    "answer": "For a modest single-host prototype, the tested Flask and SQLite stack keeps deployment simple. Add ownership and authentication for private multi-user data. Judge PostgreSQL by the need for shared storage and write concurrency."
+  },
+  {
+    "id": 64,
+    "category": "Architecture and backend stacks",
+    "question": "What backend architecture do I need for an ecommerce website?",
+    "intent": "plan commerce architecture",
+    "aliases": [
+      "transactional orders"
+    ],
+    "variants": [
+      "How should checkout and inventory fit together?"
+    ],
+    "source": "/stacks/commerce/#components-and-data-flow",
+    "evidence": "documented",
+    "answer": "Use an HTTP API and a relational database for orders and inventory. Update related records in a transaction and process verified payment events idempotently. Atlas describes Fastify with PostgreSQL as an architecture example. Payment integration is provider-specific."
+  },
+  {
+    "id": 65,
+    "category": "Architecture and backend stacks",
+    "question": "How should I build a backend for a mobile application?",
+    "intent": "plan mobile backend",
+    "aliases": [
+      "cursor sync API"
+    ],
+    "variants": [
+      "What changes when the frontend is a phone app?"
+    ],
+    "source": "/stacks/mobile/#components-and-data-flow",
+    "evidence": "documented",
+    "answer": "Expose a stable JSON API with cursor-based synchronization and shared server-side storage. Plan for slow networks and retries and verify authorization on each request. Atlas documents a Fastify and PostgreSQL concept without a tested mobile client."
+  },
+  {
+    "id": 66,
+    "category": "Architecture and backend stacks",
+    "question": "What backend components are needed for a real-time application?",
+    "intent": "plan real-time backend",
+    "aliases": [
+      "SSE event log"
+    ],
+    "variants": [
+      "How can clients receive live updates and reconnect?"
+    ],
+    "source": "/stacks/live/#components-and-data-flow",
+    "evidence": "documented",
+    "answer": "For a one-way activity feed, consider an HTTP event stream backed by a durable event log. Send a cursor clients can use on reconnect. Verify recovery without gaps and add guarantees appropriate to your use case. Atlas describes Express and PostgreSQL for this pattern."
+  },
+  {
+    "id": 67,
+    "category": "Architecture and backend stacks",
+    "question": "How do I build an AI-powered notes application?",
+    "intent": "plan model-assisted notes",
+    "aliases": [
+      "summarization server adapter"
+    ],
+    "variants": [
+      "How do I add AI summaries to saved notes?"
+    ],
+    "source": "/stacks/ai/#components-and-data-flow",
+    "evidence": "documented",
+    "answer": "Get note creation and readback working first. Add a server-side model adapter, keep notes usable when summarization fails, and persist summaries separately from original text. Atlas describes the design, with the model runtime and adapter left to the implementer."
+  },
+  {
+    "id": 68,
+    "category": "Architecture and backend stacks",
+    "question": "What is caching and when should I use it?",
+    "intent": "decide when to cache",
+    "aliases": [
+      "TTL invalidation"
+    ],
+    "variants": [
+      "When is a cache useful?"
+    ],
+    "source": "/fundamentals/caching/#how-it-works",
+    "evidence": "documented",
+    "answer": "Cache frequently repeated, expensive reads when brief staleness is acceptable. Define the cache key, expiry and how a write invalidates it. Measure latency and hit rate and test stale data behavior before relying on the cache."
+  },
+  {
+    "id": 69,
+    "category": "Architecture and backend stacks",
+    "question": "What are background jobs and queues?",
+    "intent": "explain asynchronous jobs",
+    "aliases": [
+      "workers retries idempotency"
+    ],
+    "variants": [
+      "Why put long-running tasks on a queue?"
+    ],
+    "source": "/fundamentals/queues/#how-it-works",
+    "evidence": "documented",
+    "answer": "A queue lets the request return while a worker handles tasks like generating reports. Track job status, bound retries and design handlers so duplicate delivery is safe. Test worker failure before declaring a job reliable."
+  },
+  {
+    "id": 70,
+    "category": "Architecture and backend stacks",
+    "question": "What are webhooks and how do they work?",
+    "intent": "explain event callbacks",
+    "aliases": [
+      "webhook signatures"
+    ],
+    "variants": [
+      "How does another service notify my backend?"
+    ],
+    "source": "/fundamentals/webhooks/#how-it-works",
+    "evidence": "documented",
+    "answer": "A webhook is an HTTP request that another service sends when an event occurs. Verify the provider signature, record the event ID and make repeat deliveries safe. The provider’s signing procedure and retry contract need their own verification."
+  },
+  {
+    "id": 71,
+    "category": "Troubleshooting and verification",
+    "question": "My frontend is running but backend is not responding, what should I check?",
+    "intent": "diagnose unreachable backend",
+    "aliases": [
+      "Network panel localhost"
+    ],
+    "variants": [
+      "What do I check when fetch gets no response?"
+    ],
+    "source": "/stacks/self-hosted/#http-and-browser-requests",
+    "evidence": "documented",
+    "answer": "Call the health endpoint from the same environment as the browser and check the URL, port and server logs. If it answers directly, inspect the browser request and preflight. If it does not, fix the process or routing before editing the frontend."
+  },
+  {
+    "id": 72,
+    "category": "Troubleshooting and verification",
+    "question": "Why am I getting a CORS error?",
+    "intent": "diagnose browser CORS",
+    "aliases": [
+      "origin preflight OPTIONS"
+    ],
+    "variants": [
+      "Why does curl work while my browser blocks fetch?"
+    ],
+    "source": "/stacks/self-hosted/#http-and-browser-requests",
+    "evidence": "documented",
+    "answer": "Compare the UI and API scheme, hostname and port. Inspect OPTIONS and the actual response headers in DevTools. Prefer a same-origin proxy where appropriate, or configure the expected origin, method and headers. Keep authentication checks in place."
+  },
+  {
+    "id": 73,
+    "category": "Troubleshooting and verification",
+    "question": "My SQLite database says database is locked, what should I do?",
+    "intent": "diagnose SQLite contention",
+    "aliases": [
+      "database is locked"
+    ],
+    "variants": [
+      "How do I resolve SQLITE_BUSY safely?"
+    ],
+    "source": "/stacks/self-hosted/#sqlite-storage",
+    "evidence": "documented",
+    "answer": "Find which connection holds the write transaction, finish or roll it back, close unused connections and keep write transactions short. A small busy timeout can absorb brief contention. Verify with overlapping writes and reconsider the architecture if sustained contention persists."
+  },
+  {
+    "id": 74,
+    "category": "Troubleshooting and verification",
+    "question": "PostgreSQL connection refused how to fix?",
+    "intent": "diagnose refused Postgres connection",
+    "aliases": [
+      "listener host port"
+    ],
+    "variants": [
+      "Why does psql say connection refused?"
+    ],
+    "source": "/guides/postgres-connection/#troubleshoot",
+    "evidence": "unverified-example",
+    "answer": "Check that PostgreSQL is running and listening on the configured host and port from the app’s network. Confirm container or firewall routing before diagnosing credentials. Repeat the direct client check from the app host before changing code."
+  },
+  {
+    "id": 75,
+    "category": "Troubleshooting and verification",
+    "question": "My API returns 500 internal server error.",
+    "intent": "diagnose HTTP 500",
+    "aliases": [
+      "backend exception"
+    ],
+    "variants": [
+      "Where do I look when an API throws a 500?"
+    ],
+    "source": "/stacks/self-hosted/#http-and-browser-requests",
+    "evidence": "documented",
+    "answer": "Reproduce one request directly and match its timestamp to the server traceback. Isolate the failing handler, database call or configuration read. Return a safe generic error to callers and rerun the original request plus a negative case after fixing it."
+  },
+  {
+    "id": 76,
+    "category": "Troubleshooting and verification",
+    "question": "Why is my data not saving in the database?",
+    "intent": "diagnose failed persistence",
+    "aliases": [
+      "commit wrong database path"
+    ],
+    "variants": [
+      "Why is my successful form missing its row?"
+    ],
+    "source": "/stacks/self-hosted/#sqlite-storage",
+    "evidence": "documented",
+    "answer": "Verify that the browser got a successful status, the handler really committed, and the read and write point to the same database. Use the returned ID in a new connection. For SQLite, check the absolute path and storage mount."
+  },
+  {
+    "id": 77,
+    "category": "Troubleshooting and verification",
+    "question": "My backend works locally but not after deployment.",
+    "intent": "diagnose deployed failures",
+    "aliases": [
+      "deployment env port logs"
+    ],
+    "variants": [
+      "Why does production fail while localhost works?"
+    ],
+    "source": "/fundamentals/deployment/#practical-example",
+    "evidence": "documented",
+    "answer": "Compare runtime versions, start command, bound port, environment variables and network reachability without exposing credentials. From deployment, check the health endpoint and one actual data operation. For SQLite, confirm the deployed file is on persistent storage."
+  },
+  {
+    "id": 78,
+    "category": "Troubleshooting and verification",
+    "question": "How do I verify that my database transaction succeeded?",
+    "intent": "verify commit boundary",
+    "aliases": [
+      "transaction readback rollback"
+    ],
+    "variants": [
+      "How do I prove a database write committed?"
+    ],
+    "source": "/guides/postgres-connection/#verify-a-transaction",
+    "evidence": "unverified-example",
+    "answer": "Check for errors and the expected result within the transaction, then confirm a committed test row from a separate connection. The Atlas psql guide uses a temporary table and rollback to test the transaction path without persisting anything. That check alone is not proof of a durable write."
+  },
+  {
+    "id": 79,
+    "category": "Troubleshooting and verification",
+    "question": "How do I test whether my data persists after restarting the backend?",
+    "intent": "verify records after restart",
+    "aliases": [
+      "durability smoke test"
+    ],
+    "variants": [
+      "How do I test SQLite persistence end to end?"
+    ],
+    "source": "/stacks/self-hosted/#run-and-verify-locally",
+    "evidence": "tested-example",
+    "answer": "Create a sample note and record its ID. Stop the process, restart with the same absolute database path and fetch the same ID. A fresh database or different deployment instance can hide a path or storage problem."
+  },
+  {
+    "id": 80,
+    "category": "Troubleshooting and verification",
+    "question": "My AI coding tool keeps changing code but the error is still there. What should I do?",
+    "intent": "guide AI debugging",
+    "aliases": [
+      "minimal reproduction"
+    ],
+    "variants": [
+      "My coding agent keeps guessing fixes"
+    ],
+    "source": "/stacks/self-hosted/#build-with-ai",
+    "evidence": "documented",
+    "answer": "Ask the agent to stop editing and reproduce one failure with the exact request, response and server error. Require a hypothesis supported by that evidence, a single small fix, and the same check afterward. Review the diff and keep credentials out of the prompt."
+  },
+  {
+    "id": 81,
+    "category": "AI-assisted development",
+    "question": "Generate a Codex prompt to connect Flask with SQLite.",
+    "intent": "write Flask SQLite coding prompt",
+    "aliases": [
+      "Codex handoff"
+    ],
+    "variants": [
+      "Prompt my coding agent to add SQLite persistence"
+    ],
+    "source": "/guides/python-sqlite/#a-prompt-for-your-existing-project",
+    "evidence": "tested-example",
+    "answer": "Use this prompt: “Inspect existing Flask routes and database settings. Keep route contracts. Add one SQLite write and read using an explicit persistent path and bound parameters. Verify with a disposable file and report the commands and results before expanding scope.”"
+  },
+  {
+    "id": 82,
+    "category": "AI-assisted development",
+    "question": "Give me a prompt for Cursor to connect my frontend to an existing API.",
+    "intent": "write frontend integration prompt",
+    "aliases": [
+      "Cursor handoff"
+    ],
+    "variants": [
+      "Ask Cursor to wire an existing endpoint"
+    ],
+    "source": "/stacks/self-hosted/#adapt-this-to-your-existing-frontend",
+    "evidence": "supplementary",
+    "answer": "Use this prompt: “Find the UI data boundary and confirm the API contract from existing code or docs. Keep markup and styles. Wire one action, preserve loading and error states, and report the observed request and response.” Atlas documents the browser workflow, without testing Cursor itself."
+  },
+  {
+    "id": 83,
+    "category": "AI-assisted development",
+    "question": "How do I tell Lovable to integrate a backend without changing my UI?",
+    "intent": "preserve generated UI with AI",
+    "aliases": [
+      "Lovable scope constraints"
+    ],
+    "variants": [
+      "Prompt Lovable to keep my screens intact"
+    ],
+    "source": "/stacks/self-hosted/#adapt-this-to-your-existing-frontend",
+    "evidence": "supplementary",
+    "answer": "Tell the tool: “Show me the existing UI data source and propose a single replacement call. Keep layout, components and styles. Verify success, rejected input and network failure, then list changed files.” Apply the browser integration pattern to your inspected project."
+  },
+  {
+    "id": 84,
+    "category": "AI-assisted development",
+    "question": "Generate an AI prompt to verify my PostgreSQL connection.",
+    "intent": "write Postgres verification prompt",
+    "aliases": [
+      "AI psql diagnostic"
+    ],
+    "variants": [
+      "Prompt an assistant to check my connection"
+    ],
+    "source": "/guides/postgres-connection/#verify-a-transaction",
+    "evidence": "unverified-example",
+    "answer": "Ask: “Use the app role and runtime connection settings without printing secrets. Run the current database and role checks and a temporary rollback-only transaction. Report which stage failed and the redacted error. Do not touch production data.”"
+  },
+  {
+    "id": 85,
+    "category": "AI-assisted development",
+    "question": "Can AI build my entire backend automatically?",
+    "intent": "assess AI implementation limits",
+    "aliases": [
+      "human review"
+    ],
+    "variants": [
+      "Should I let an agent develop the whole server?"
+    ],
+    "source": "/stacks/self-hosted/#build-with-ai",
+    "evidence": "supplementary",
+    "answer": "AI can scaffold routes and tests and help with diagnosis. Work in small slices with observable checks, and review architecture, permissions, migrations and deployment yourself. Use the notes blueprint’s prompts as a workflow rather than a claim of autonomous correctness."
+  },
+  {
+    "id": 86,
+    "category": "AI-assisted development",
+    "question": "Which backend tasks should I not blindly trust AI with?",
+    "intent": "identify AI review priorities",
+    "aliases": [
+      "migrations authorization secrets"
+    ],
+    "variants": [
+      "Which generated changes need extra review?"
+    ],
+    "source": "/fundamentals/security/#practical-example",
+    "evidence": "supplementary",
+    "answer": "Review generated authorization, secrets, payments, migrations and destructive operations before running them. Use disposable data and verify negative cases, such as a second account reading someone else’s record. Atlas offers fundamentals, without a tool-specific certification."
+  },
+  {
+    "id": 87,
+    "category": "AI-assisted development",
+    "question": "Give me a prompt to diagnose a database connection problem.",
+    "intent": "write database diagnosis prompt",
+    "aliases": [
+      "read-only troubleshooting"
+    ],
+    "variants": [
+      "Prompt an agent to isolate a database connection failure"
+    ],
+    "source": "/guides/postgres-connection/#troubleshoot",
+    "evidence": "unverified-example",
+    "answer": "Ask: “Reproduce from the failing process with the same network and runtime settings. Separate DNS and port reachability from TLS, authentication and database selection. Use read-only checks first and report redacted evidence before proposing edits.”"
+  },
+  {
+    "id": 88,
+    "category": "AI-assisted development",
+    "question": "Generate a prompt to test whether my API is working correctly.",
+    "intent": "write API verification prompt",
+    "aliases": [
+      "smoke and negative cases"
+    ],
+    "variants": [
+      "Ask an agent to test my routes"
+    ],
+    "source": "/stacks/self-hosted/#run-and-verify-locally",
+    "evidence": "tested-example",
+    "answer": "Ask: “Read the documented method, paths and response shapes. Test health, valid creation, invalid input, readback and a missing record using disposable data. Report expected and actual HTTP statuses and preserve existing routes.”"
+  },
+  {
+    "id": 89,
+    "category": "AI-assisted development",
+    "question": "How do I ask AI to fix my backend without breaking existing functionality?",
+    "intent": "limit AI patch scope",
+    "aliases": [
+      "preserve contracts"
+    ],
+    "variants": [
+      "How do I stop AI changes breaking working features?"
+    ],
+    "source": "/stacks/self-hosted/#build-with-ai",
+    "evidence": "documented",
+    "answer": "State contracts and files to preserve. Ask for a reproduction and a focused patch. Require targeted tests for the failure and unchanged behavior, and review the diff before accepting the change."
+  },
+  {
+    "id": 90,
+    "category": "AI-assisted development",
+    "question": "Give me a step-by-step AI-assisted implementation plan for a notes application.",
+    "intent": "plan AI-assisted notes app",
+    "aliases": [
+      "build notes in stages"
+    ],
+    "variants": [
+      "Give an agent a staged Flask notes plan"
+    ],
+    "source": "/stacks/self-hosted/#build-with-ai",
+    "evidence": "tested-example",
+    "answer": "Use separate prompts to inspect the project, establish Flask health, add SQLite persistence, connect the browser and verify the flow. Pause after each observable check. Confirm invalid input and readback after restart before discussing production controls."
+  },
+  {
+    "id": 91,
+    "category": "Natural language, deployment and intelligence",
+    "question": "bro how to conect db with my webiste",
+    "intent": "explain website database integration",
+    "aliases": [
+      "conect db webiste How do I connect my database to my website"
+    ],
+    "variants": [
+      "How do I hook a database up to my site?"
+    ],
+    "source": "/stacks/self-hosted/#components-and-data-flow",
+    "evidence": "supplementary",
+    "answer": "Have your website call a backend route. The backend validates the request and opens the database using server-side configuration. Start with one save-and-read action. Choose the database after checking where your backend runs and where data will persist."
+  },
+  {
+    "id": 92,
+    "category": "Natural language, deployment and intelligence",
+    "question": "i made frontend in bolt now what",
+    "intent": "plan next step after Bolt",
+    "aliases": [
+      "bolt frontend finished"
+    ],
+    "variants": [
+      "My Bolt frontend is complete. What next?"
+    ],
+    "source": "/stacks/self-hosted/#adapt-this-to-your-existing-frontend",
+    "evidence": "supplementary",
+    "answer": "Check the exported code for current API calls, mock data and existing services. Pick one UI action that needs shared state and connect it to an existing or new API. Test it without changing screens. Atlas does not document Bolt-specific hosting or integrations."
+  },
+  {
+    "id": 93,
+    "category": "Natural language, deployment and intelligence",
+    "question": "mujhe backend banana hai lekin coding nahi aati",
+    "intent": "guide a Hindi-speaking beginner",
+    "aliases": [
+      "backend banana nahi aati शुरू बैकएंड"
+    ],
+    "variants": [
+      "Mujhe backend shuru karna hai, kaise karun?",
+      "मुझे बैकएंड बनाना है लेकिन कोडिंग नहीं आती"
+    ],
+    "source": "/stacks/self-hosted/#run-and-verify-locally",
+    "evidence": "supplementary",
+    "answer": "Ek chhota kaam chuniye: form se ek note save karke wapas dikhana. Pehle local example ki health route check karein, phir ek note banakar usi ID se padhein. Agar code samajh na aaye, AI se har step aur test ka matlab samjhane ko kahen."
+  },
+  {
+    "id": 94,
+    "category": "Natural language, deployment and intelligence",
+    "question": "what is best for me i only want to save user data",
+    "intent": "choose storage for user data",
+    "aliases": [
+      "save user records"
+    ],
+    "variants": [
+      "I only need to save user data. What should I pick?"
+    ],
+    "source": "/guides/python-sqlite/#decide-whether-sqlite-fits",
+    "evidence": "supplementary",
+    "answer": "Start with the shape of the data, access rules and deployment. SQLite can fit modest single-host writes on durable storage. PostgreSQL is a better candidate when several app instances require a shared database. Private data needs authorization and verified backups either way."
+  },
+  {
+    "id": 95,
+    "category": "Natural language, deployment and intelligence",
+    "question": "how can i make my app live for everyone",
+    "intent": "deploy a web backend",
+    "aliases": [
+      "go live hosting"
+    ],
+    "variants": [
+      "What do I need to publish my app?"
+    ],
+    "source": "/fundamentals/deployment/#practical-example",
+    "evidence": "documented",
+    "answer": "Choose a host that supports your runtime and storage requirements. Configure server-side secrets, the start command, domain and HTTPS. Check health and one real data request from outside the host, then confirm backups and rollback work."
+  },
+  {
+    "id": 96,
+    "category": "Natural language, deployment and intelligence",
+    "question": "What is serverless and how is it different from a traditional backend?",
+    "intent": "compare deployment models",
+    "aliases": [
+      "functions cold starts"
+    ],
+    "variants": [
+      "How are serverless functions different from a resident process?"
+    ],
+    "source": "/fundamentals/serverless/#how-it-works",
+    "evidence": "documented",
+    "answer": "A serverless platform manages execution instances and may start them on demand for requests or events. A traditional app process is usually kept running under a service manager. Check time limits, cold starts and connection handling. Put durable state outside ephemeral function storage."
+  },
+  {
+    "id": 97,
+    "category": "Natural language, deployment and intelligence",
+    "question": "What is the difference between file storage and database storage?",
+    "intent": "choose file versus database storage",
+    "aliases": [
+      "object storage metadata"
+    ],
+    "variants": [
+      "Should I save uploads in a database?"
+    ],
+    "source": "/fundamentals/file-storage/#how-it-works",
+    "evidence": "documented",
+    "answer": "Use file or object storage for large blobs and a database for searchable metadata, ownership and references. Keep private blobs behind authorization, and verify deletion and failure cases so metadata and files cannot drift unnoticed."
+  },
+  {
+    "id": 98,
+    "category": "Natural language, deployment and intelligence",
+    "question": "Is every example on BackendAtlas actually tested?",
+    "intent": "interpret Atlas evidence",
+    "aliases": [
+      "tested status scope"
+    ],
+    "variants": [
+      "Does published mean the example was executed?"
+    ],
+    "source": "/project/methodology/#project-methodology",
+    "evidence": "documented",
+    "answer": "Check the example’s status and tested versions when present. A tested result applies to its recorded environment. A reviewed or unverified procedure may still be useful, but should be run in your own environment before you rely on it."
+  },
+  {
+    "id": 99,
+    "category": "Natural language, deployment and intelligence",
+    "question": "Can you suggest a backend technology that is not currently listed in Atlas?",
+    "intent": "recommend outside the catalog",
+    "aliases": [
+      "uncatalogued alternative"
+    ],
+    "variants": [
+      "Can Atlas discuss an unlisted tool?"
+    ],
+    "source": "/project/methodology/#project-methodology",
+    "evidence": "supplementary",
+    "answer": "Start with requirements such as runtime, hosting, data model and operational burden. Offer any outside option as general knowledge, verify it with primary docs and test one representative operation. Do not treat the option as an Atlas entry or infer compatibility."
+  },
+  {
+    "id": 100,
+    "category": "Natural language, deployment and intelligence",
+    "question": "Make a complete backend implementation roadmap for my existing website.",
+    "intent": "plan backend for an existing site",
+    "aliases": [
+      "incremental integration roadmap"
+    ],
+    "variants": [
+      "How do I build a server plan around my UI?"
+    ],
+    "source": "/stacks/self-hosted/#integration-order",
+    "evidence": "supplementary",
+    "answer": "Inventory screens, current integrations, data ownership and deployment first. Define one API contract and storage model, then wire one existing screen and test success, failures and persistence. Follow with access controls, monitoring and deployment checks. The exact stack depends on your constraints."
+  }
+]
