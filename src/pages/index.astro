@@ -1,31 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import CategoryRows from "../components/CategoryRows.astro";
-import Mark from "../components/Mark.astro";
-import { articleRoute, catalog } from "../lib/catalog";
-import {
-  Search,
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Columns2,
-  Waypoints,
-  Hammer,
-  Compass,
-  Pause,
-  Play,
-} from "lucide-astro";
-const { tech, articles } = await catalog();
-const featured = ["postgresql", "sqlite", "express"].map((id) =>
-  tech.find((t) => t.id === id)!,
-);
-const journey = [
-  ["Discover", Search],
-  ["Understand", BookOpen],
-  ["Compare", Columns2],
-  ["Connect", Waypoints],
-  ["Build", Hammer],
-] as const;
+import HomeDiscovery from "../components/HomeDiscovery.astro";
+import { Search, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-astro";
 ---
 
 <Layout>
@@ -66,87 +42,6 @@ const journey = [
       </div>
     </div>
   </section>
-  <div class="wrap">
-    <div class="journey">
-      {journey.map(([n, I], i) => (
-        <div>
-          <I size={18} />
-          <span>{n}</span>
-          {4 > i && <ArrowRight class="trail" size={14} />}
-        </div>
-      ))}
-    </div>
-    <section class="duo">
-      <div>
-        <div class="eyebrow">01 / Directory</div>
-        <div class="sect">
-          <h2>Technology categories</h2>
-          <a href="/categories/">View index ↗</a>
-        </div>
-        <CategoryRows />
-      </div>
-      <div>
-        <div class="eyebrow">02 / Selection</div>
-        <div class="sect">
-          <h2>Featured technologies</h2>
-          <a href="/explore/">Explore all ↗</a>
-        </div>
-        {featured.map((t) => (
-          <a class="feature" href={"/technologies/" + t.id + "/"}>
-            <Mark logo={t.data.logo} />
-            <div>
-              <strong>{t.data.name}</strong>
-              <small>
-                {t.data.useCase} · {t.data.offerings[0].license}
-              </small>
-              <small>
-                Self-hosting: {t.data.offerings[0].selfHost} ? Verified{" "}
-                {t.data.verified}
-              </small>
-            </div>
-            <ArrowUpRight size={17} />
-          </a>
-        ))}
-      </div>
-    </section>
-    {[
-      ["guides", "Integration guides"],
-      ["stacks", "Recommended stacks"],
-      ["fundamentals", "Backend fundamentals"],
-    ].map(([s, n], i) => (
-      <section class="shelf">
-        <div class="eyebrow">0{i + 3} / Field notes</div>
-        <div class="sect">
-          <h2>{n}</h2>
-          <a href={"/" + s + "/"}>View all ↗</a>
-        </div>
-        <div class="article-grid">
-          {articles
-            .filter((a) => a.data.section === s)
-            .slice(0, 3)
-            .map((a) => (
-              <a href={articleRoute(a).href}>
-                <Compass />
-                <h3>{a.data.title}</h3>
-                <p>{a.data.summary}</p>
-                <small>
-                  {a.data.requires || a.data.topic} ·{" "}
-                  {a.data.difficulty || a.data.tech.join(" / ")}{" "}
-                  {a.data.verified}
-                </small>
-              </a>
-            ))}
-        </div>
-      </section>
-    ))}
-    <section class="shelf">
-      <div class="eyebrow">Community maintained</div>
-      <h2>Contribute to the atlas</h2>
-      <p>Document a technology, verify a source or improve a guide.</p>
-      <a class="btn" href="/project/contribute/">
-        Contribution guidelines <ArrowRight size={16} />
-      </a>
-    </section>
-  </div>
+  <HomeDiscovery />
 </Layout>
 <script src="../scripts/hero-terrain.ts"></script>

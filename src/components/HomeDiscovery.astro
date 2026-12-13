@@ -1,0 +1,314 @@
+---
+import {
+  ArrowRight, Box, ChevronRight, Cloud, CodeXml, Database, FileText, Flag,
+  Layers, Radio, Rocket, Settings, ShieldCheck, Zap,
+} from "lucide-astro";
+import Mark from "./Mark.astro";
+import { articleRoute, catalog } from "../lib/catalog";
+
+const { articles, tech } = await catalog();
+function article(id: string, fragment = "") {
+  const entry = articles.find((item) => item.id === id);
+  if (!entry) throw new Error(`Missing homepage article: ${id}`);
+  return { ...entry.data, href: articleRoute(entry).href + fragment };
+}
+const launch = [
+  { title: "Build an API", Icon: CodeXml, link: article("fundamentals/apis") },
+  { title: "Add a database", Icon: Database, link: article("guides/python-sqlite", "#write-and-read-a-record") },
+  { title: "Handle auth", Icon: ShieldCheck, link: article("fundamentals/authentication") },
+  { title: "Go real‑time", Icon: Radio, link: article("stacks/live") },
+  { title: "Deploy & run", Icon: Cloud, link: article("fundamentals/deployment") },
+];
+const technologies = [
+  { id: "flask", description: "Python web framework", tags: ["Python", "Web"] },
+  { id: "express", description: "Node.js web framework", tags: ["Node.js", "Web"] },
+  { id: "fastify", description: "Schema-based web framework", tags: ["Node.js", "Web"] },
+  { id: "prisma", description: "Type-safe database toolkit", tags: ["ORM", "Database"] },
+  { id: "postgresql", description: "Relational database server", tags: ["Database", "SQL"] },
+  { id: "sqlite", description: "Embedded SQL database", tags: ["Database", "Embedded"] },
+].map(({ id, ...card }) => {
+  const entry = tech.find((item) => item.id === id);
+  if (!entry) throw new Error(`Missing homepage technology: ${id}`);
+  return { id, ...card, name: entry.data.name, logo: entry.data.logo };
+});
+const notes = article("stacks/self-hosted");
+const featured = [
+  {
+    heading: "Featured Guides", intro: "Practical, step-by-step implementations.",
+    all: "View all guides", href: "/guides/", Icon: Database, label: "Integration guide",
+    item: article("guides/postgres-connection", "#verify-a-transaction"),
+  },
+  {
+    heading: "Backend Stacks", intro: "Backend architectures for real use cases.",
+    all: "View all stacks", href: "/stacks/", Icon: Box,
+    item: { ...notes, summary: "A self-contained example with Flask, SQLite and a browser client." },
+  },
+];
+const path = [
+  { title: "Choose", Icon: Flag, x: 10, y: 58 },
+  { title: "Integrate", Icon: CodeXml, x: 30, y: 35 },
+  { title: "Implement", Icon: Settings, x: 50, y: 33 },
+  { title: "Verify", Icon: ShieldCheck, x: 70, y: 45 },
+  { title: "Deploy", Icon: Rocket, x: 90, y: 26 },
+];
+const latest = [
+  { item: article("guides/python-sqlite"), label: "Guide", Icon: Database },
+  { item: article("stacks/commerce"), label: "Stack", Icon: Box },
+  {
+    item: { ...article("stacks/self-hosted", "#connect-a-browser-to-the-api"), title: "Connect a browser to the API" },
+    label: "Blueprint section", Icon: FileText,
+  },
+  { item: article("fundamentals/authentication"), label: "Fundamental", Icon: ShieldCheck },
+];
+const values = [
+  { title: "Practical and focused", text: "Real examples, beyond definitions.", Icon: Zap },
+  { title: "Connected knowledge", text: "Tools, guides and stacks that work together.", Icon: Layers },
+  { title: "Verified information", text: "Sourced, dated and clearly scoped.", Icon: ShieldCheck },
+  { title: "Built for builders", text: "A reference for developers and AI-assisted builders.", Icon: CodeXml },
+];
+---
+
+<div class="home-discovery">
+  <section class="wrap band launch" aria-labelledby="launch-title">
+    <div class="launch-intro">
+      <h2 id="launch-title">Quick Launch</h2>
+      <p>Start from what you want to build.</p>
+    </div>
+    <div class="launch-grid">
+      {launch.map(({ title, Icon, link }) => (
+        <a class="card launch-card" href={link.href} draggable="false">
+          <Icon size={24} aria-hidden="true" />
+          <strong>{title}</strong>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="explore-title">
+    <div class="heading">
+      <div>
+        <h2 id="explore-title">Explore Technologies</h2>
+        <p>Core tools, frameworks, and services for modern backends.</p>
+      </div>
+      <a href="/explore/" draggable="false">View all technologies <ArrowRight size={14} aria-hidden="true" /></a>
+    </div>
+    <div class="technology-shelf">
+      <div class="technology-grid">
+        {technologies.map(({ id, name, logo, description, tags }) => (
+          <a class:list={["card", "technology-card", {
+            emphasis: id === "flask",
+            "dark-logo": ["flask", "express", "fastify", "prisma"].includes(id),
+          }]} href={`/technologies/${id}/`} draggable="false">
+            <Mark logo={logo} />
+            <h3>{name}</h3>
+            <p>{description}</p>
+            <span class="tags">{tags.map((tag) => <small>{tag}</small>)}</span>
+          </a>
+        ))}
+      </div>
+      <a class="shelf-arrow" href="/explore/" aria-label="Explore all technologies" draggable="false">
+        <ChevronRight size={19} aria-hidden="true" />
+      </a>
+    </div>
+  </section>
+
+  <div class="wrap band feature-grid">
+    {featured.map(({ heading, intro, all, href, Icon, label, item }, i) => (
+      <section aria-labelledby={`home-feature-${i}`}>
+        <div class="heading">
+          <div>
+            <h2 id={`home-feature-${i}`}>{heading}</h2>
+            <p>{intro}</p>
+          </div>
+          <a href={href} draggable="false">{all} <ArrowRight size={14} aria-hidden="true" /></a>
+        </div>
+        <a class="card feature-card emphasis" href={item.href} draggable="false">
+          <Icon class="feature-icon" size={40} stroke-width={1.4} aria-hidden="true" />
+          <div>
+            {label && <span class="eyelabel">{label}</span>}
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+          </div>
+          <span class="feature-arrow"><ArrowRight size={16} aria-hidden="true" /></span>
+        </a>
+      </section>
+    ))}
+  </div>
+
+  <section class="roadmap" aria-labelledby="roadmap-title" style="--path-contours: url('/atlas-contours.svg')">
+    <div class="wrap roadmap-inner">
+      <div>
+        <h2 id="roadmap-title">Build Your Backend Path</h2>
+        <p>A guided way to choose the right tools, integrate them and move from idea to a working backend.</p>
+        <a class="btn primary" href={notes.href + "#integration-order"} draggable="false">
+          Follow the Single-host notes blueprint <ArrowRight size={15} aria-hidden="true" />
+        </a>
+      </div>
+      <div class="path">
+        <svg class="path-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M10 58 C16 58 24 40 30 35 S44 30 50 33 S64 46 70 45 S84 26 90 26"
+            fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+        </svg>
+        <ol>
+          {path.map(({ title, Icon, x, y }) => (
+            <li style={`--path-x:${x}%;--path-y:${y}%`}>
+              <span class="path-icon"><Icon size={22} aria-hidden="true" /></span>
+              <span>{title}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="latest-title">
+    <div class="heading">
+      <div>
+        <h2 id="latest-title">Latest from Atlas</h2>
+        <p>New guides, stack blueprints and practical notes.</p>
+      </div>
+      <a href={article("project/changelog").href} draggable="false">View changelog <ArrowRight size={14} aria-hidden="true" /></a>
+    </div>
+    <div class="latest-grid">
+      {latest.map(({ label, Icon, item }) => (
+        <a class="card latest-card" href={item.href} draggable="false">
+          <span class="eyelabel"><Icon size={19} aria-hidden="true" /> {label}</span>
+          <h3>{item.title}</h3>
+          {item.verified && <small>Verified <time datetime={item.verified}>{item.verified}</time></small>}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <ul class="wrap band values" aria-label="What BackendAtlas offers">
+    {values.map(({ title, text, Icon }) => (
+      <li>
+        <Icon size={26} aria-hidden="true" />
+        <strong>{title}</strong>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .home-discovery {
+    --home-gap: clamp(12px, 1.6vw, 24px);
+    --home-divider: color-mix(in srgb, var(--border) 65%, transparent);
+    --home-card: color-mix(in srgb, var(--surface) 68%, var(--bg));
+    --home-accent-surface: color-mix(in srgb, var(--accent) 7%, var(--home-card));
+  }
+  .band { padding-block: clamp(15px, 1.8vw, 26px); }
+  .band + .band { border-top: 1px solid var(--home-divider); }
+  h2 { font-size: clamp(26px, 2.45vw, 35px); }
+  h3 { font-size: clamp(14px, 1.35vw, 19px); }
+  p { margin-top: 4px; color: var(--dim); font-size: clamp(13px, 1.18vw, 16px); }
+  .heading { display: flex; justify-content: space-between; gap: 8px 16px; align-items: center; margin-bottom: clamp(12px, 1.3vw, 19px); }
+  .heading > a { display: inline-flex; flex: 0 0 auto; gap: 4px; align-items: center; min-height: 32px; color: var(--accent); font-size: 12px; font-weight: 600; }
+  .heading > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .home-discovery :global(svg) { flex-shrink: 0; }
+  .card {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--home-card);
+    box-shadow: 0 6px 12px color-mix(in srgb, #000 14%, transparent);
+  }
+  .card:hover { border-color: var(--accent); background: var(--hover); color: var(--text); }
+  .emphasis { background: var(--home-accent-surface); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .launch { display: grid; grid-template-columns: 24fr 73fr; gap: clamp(20px, 3.4vw, 48px); align-items: center; }
+  .launch-intro { border-inline-end: 1px solid var(--home-divider); padding-inline-end: 12px; }
+  .launch-grid, .technology-grid, .latest-grid { display: grid; gap: var(--home-gap); }
+  .launch-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .launch-card {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 8px 5px; gap: 5px; min-height: clamp(60px, 5.9vw, 84px); font-size: 13px;
+  }
+  .launch-card :global(svg), .feature-icon, .eyelabel, .values :global(svg) { color: var(--accent); }
+  .technology-shelf { position: relative; }
+  .technology-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .technology-card { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(11px, 1.4vw, 20px); }
+  .technology-card.emphasis { border-color: var(--accent); }
+  .technology-card :global(.mark) { width: 39px; height: 39px; margin-bottom: 7px; border: 0; background: transparent; }
+  .technology-card :global(.mark img) { width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
+  :global([data-theme="dark"]) .dark-logo :global(.mark img) { filter: brightness(0) invert(.92); }
+  .technology-card p, .feature-card p { font-size: clamp(12px, 1.05vw, 14px); line-height: 1.35; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 7px; }
+  .tags small { padding: 2px 7px; border-radius: 3px; color: var(--text); background: var(--raised); }
+  .shelf-arrow {
+    position: absolute; right: 0; top: 50%; translate: 50% -50%;
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--raised); color: var(--accent); border: 1px solid var(--border);
+  }
+  .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4.6vw, 66px); }
+  .feature-grid > section { position: relative; display: flex; flex-direction: column; }
+  .feature-grid > section + section::before {
+    content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(clamp(24px, 4.6vw, 66px) / -2);
+    border-inline-start: 1px solid var(--home-divider);
+  }
+  .feature-card {
+    flex: 1; display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(10px, 2vw, 30px); padding: clamp(13px, 1.5vw, 22px); min-height: clamp(84px, 8.2vw, 118px);
+  }
+  .eyelabel { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
+  .feature-arrow { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 4px; color: var(--on-accent); background: var(--accent); }
+  .roadmap {
+    position: relative;
+    isolation: isolate;
+    border-block: 1px solid var(--home-divider);
+    background: var(--home-card);
+  }
+  .roadmap::before {
+    content: ""; position: absolute; z-index: -1; inset: 42% 0 0;
+    pointer-events: none; opacity: .14;
+    background: var(--path-contours) center bottom / cover;
+    mask-image: linear-gradient(transparent, #000);
+  }
+  .roadmap-inner {
+    display: grid; grid-template-columns: minmax(0, 37%) minmax(0, 1fr); gap: var(--home-gap);
+    align-items: center; padding: clamp(22px, 2.5vw, 36px) 6px;
+  }
+  .roadmap p { max-width: 40ch; }
+  .roadmap .btn { margin-top: 14px; }
+  .path { position: relative; min-width: 0; height: clamp(118px, 12vw, 173px); color: var(--accent); }
+  .path-line, .path ol { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .path li {
+    position: absolute; left: var(--path-x); top: var(--path-y);
+    transform: translate(-50%, calc(clamp(30px, 3.7vw, 52px) / -2));
+    display: grid; justify-items: center; gap: 6px; font-size: clamp(10px, 1.15vw, 15px); font-weight: 600;
+  }
+  .path-icon {
+    display: grid; place-items: center; width: clamp(30px, 3.7vw, 52px); aspect-ratio: 1;
+    border: 1.5px solid var(--accent); border-radius: 50%; background: var(--surface);
+  }
+  .latest-grid, .values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--home-gap); }
+  .latest-card { display: flex; flex-direction: column; padding: clamp(12px, 1.45vw, 21px); min-height: clamp(108px, 10.7vw, 154px); }
+  .latest-card small { margin-top: auto; padding-top: 8px; }
+  .latest-card time { white-space: nowrap; }
+  .values li { min-width: 0; padding: 4px 12px; }
+  .values li + li { border-inline-start: 1px solid var(--home-divider); }
+  .values strong { display: block; margin-top: 4px; }
+  .values p { font-size: clamp(13px, 1.1vw, 15px); }
+  @media (max-width: 900px) {
+    .launch { grid-template-columns: 1fr; gap: 10px; }
+    .launch-intro { border: 0; }
+    .technology-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shelf-arrow { display: none; }
+    .feature-grid .heading { flex-wrap: wrap; }
+  }
+  @media (max-width: 600px) {
+    .heading { flex-wrap: wrap; }
+    .heading > a { min-height: 36px; }
+    .launch-grid { gap: 6px; }
+    .launch-card { font-size: 12px; min-height: 70px; padding-inline: 2px; }
+    .technology-grid, .latest-grid, .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feature-grid, .roadmap-inner { grid-template-columns: 1fr; }
+    .feature-grid > section + section::before { display: none; }
+    .feature-card .feature-icon { width: 26px; height: 26px; }
+    .roadmap-inner { gap: 12px; }
+    .path { height: 100px; }
+    .path-icon :global(svg) { width: 17px; height: 17px; }
+    .values li:nth-child(odd) { border: 0; }
+    .values li { padding-inline: 8px; }
+  }
+</style>
