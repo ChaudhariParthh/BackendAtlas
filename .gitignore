@@ -1,17 +1,18 @@
 # Dependencies and generated site files
 node_modules/
 dist/
-.astro/
-/.vite/
-/.cache/
 /.pagefind/
 /public/pagefind/
+.astro/
+.vite/
+.cache/
 
 # Test output
 playwright-report/
 test-results/
 coverage/
 playwright/.cache/
+blob-report/
 
 # Local configuration and credentials
 .env
@@ -19,11 +20,31 @@ playwright/.cache/
 !.env.example
 credentials.json
 secrets.json
+.npmrc.local
+.netrc
+*.local.json
 *.pem
 *.key
 *.p12
 *.pfx
-/.claude/settings.local.json
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.dump
+*-dump.sql
+*.sql.gz
 /.codex/
 /.idea/
 /.vscode/
@@ -35,5 +56,7 @@ Desktop.ini
 *.log
 *.tmp
 *.swp
+*.swo
+*.bak
 *.tsbuildinfo
 /tmp/
