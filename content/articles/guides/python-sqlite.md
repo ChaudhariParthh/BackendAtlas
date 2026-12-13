@@ -80,15 +80,25 @@ In a notes app, the browser requests a record from an HTTP endpoint. The handler
 
 ## A prompt for your existing project
 
+<div class="article-prompt">
+<div class="article-prompt-label">AI prompt</div>
+
 ```text
 Inspect my Python backend's routes, data layer, migrations, and tests before editing. Propose the smallest change to read an existing note by title using SQLite. Reuse project conventions and preserve existing routes, responses, and authentication. Bind the title as a SQL parameter, handle an absent row using the existing API convention, and use a disposable database fixture to test a hit and a miss. Keep schema changes in the project's migration flow. Ask me to confirm the database path and any schema changes. Do not write to an existing database during tests. Tell me which checks ran and what I need to verify locally.
 ```
+
+</div>
 
 An AI coding tool can draft the query, route changes, and fixture tests. You choose the storage path and permissions, approve any migration, and run the checks against the intended environment. Confirm existing endpoints still work and the deployed service can read and write its database after a restart.
 
 ## Security and troubleshooting
 
+<details class="article-troubleshooting">
+<summary>SQLite installation, file access, and writes</summary>
+
 - **`ModuleNotFoundError` when importing `sqlite3`.** Run the version check above with the interpreter that launches your app. If that build lacks SQLite support, select a Python distribution that includes `sqlite3`.
 - **`no such table: notes`.** Run `python -c "import os; print(os.getcwd())"` and check the configured filename. A relative path can lead to a newly created empty file. If the intended file is missing its schema, apply the approved migration to that file.
 - **`unable to open database file` or `attempt to write a readonly database`.** Check that the intended file and parent directory exist where expected. Check permissions as the application user and look for a read-only connection. Grant only the required access to the intended writable data directory. Keep read-only mode for verification.
 - **`database is locked`.** Check for a database viewer or another worker holding an open write transaction. End the transaction you control, close unused connections, and keep writes short. Recurring contention may call for a server database.
+
+</details>

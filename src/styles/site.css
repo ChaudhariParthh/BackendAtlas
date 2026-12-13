@@ -466,9 +466,44 @@ kbd {
   color: var(--accent);
 }
 .doc .prose p a,
-.doc .prose li a {
+.doc .prose li a,
+.doc .prose .article-verification a {
   text-decoration: underline;
   text-underline-offset: 0.15em;
+}
+.doc .prose .article-verification {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  gap: 6px 12px;
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.doc .prose .article-verification dt {
+  font-weight: 600;
+}
+.doc .prose .article-verification dd {
+  margin: 0;
+  color: var(--dim);
+}
+.doc .prose .article-troubleshooting {
+  margin-block: 10px 16px;
+  padding: 8px 12px;
+}
+.doc .prose .article-troubleshooting > summary {
+  padding-block: 6px;
+}
+.doc .prose .article-troubleshooting > ul {
+  list-style: disc;
+  padding-inline-start: 20px;
+}
+@media (max-width: 600px) {
+  .doc .prose .article-verification { grid-template-columns: 1fr; }
+  .doc .prose .article-verification dd + dt { margin-top: 4px; }
+}
+.doc .prose h2 > [data-implementation-step]::before {
+  content: attr(data-implementation-step) ". ";
 }
 .sect > a {
   font-size: 12px;
@@ -603,8 +638,7 @@ a.line {
   gap: 36px;
   margin-top: 24px;
 }
-.dir aside,
-.toc {
+.dir aside {
   border-right: 1px solid var(--border);
   padding-right: 22px;
 }
@@ -632,8 +666,7 @@ legend {
   font-size: 14px;
   font-weight: 600;
 }
-fieldset label,
-.toc a {
+fieldset label {
   display: block;
   padding: 4px 0;
   color: var(--dim);
@@ -738,14 +771,6 @@ th {
   grid-template-columns: minmax(0, 1fr) minmax(160px, 240px);
   gap: 6%;
 }
-.toc {
-  position: sticky;
-  top: 20px;
-  align-self: start;
-  border: 0;
-  border-left: 1px solid var(--border);
-  padding-left: 20px;
-}
 .flow,
 .callout,
 details {
@@ -773,6 +798,38 @@ pre {
   font: 11px var(--mono);
   padding: 6px;
   color: var(--accent);
+}
+.doc .prose .article-prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin-block: 16px;
+}
+.doc .prose .article-prompt-label {
+  padding: 8px 12px;
+  color: var(--dim);
+  font: 11px var(--mono);
+}
+.doc .prose .article-prompt .copy {
+  min-height: 24px;
+  margin-inline: 8px;
+}
+.doc .prose .article-prompt pre {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.doc .prose .article-prompt pre code {
+  font: inherit;
+  white-space: inherit;
 }
 dialog {
   margin: auto;
@@ -889,10 +946,6 @@ mark {
   .dir aside {
     border: 0;
   }
-  .toc {
-    position: static;
-    grid-row: 1;
-  }
   .entry {
     flex-wrap: wrap;
   }
@@ -968,10 +1021,6 @@ mark {
   }
   .actions {
     gap: 0;
-  }
-  .toc a {
-    display: inline-block;
-    margin-right: 12px;
   }
   .hero .ctas {
     gap: 7px;

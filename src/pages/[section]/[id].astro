@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Heading from "../../components/Heading.astro";
+import ArticleToc from "../../components/ArticleToc.astro";
 import { catalog } from "../../lib/catalog";
 import { render } from "astro:content";
 export async function getStaticPaths() {
@@ -12,6 +13,15 @@ export async function getStaticPaths() {
 const { a } = Astro.props;
 const d = a.data;
 const { Content, headings } = await render(a);
+const implementationSteps = new Map(
+  Array.from((a.body ?? "").matchAll(
+    /^## <span data-implementation-step="(\d+)"><\/span>([^\r\n]+)$/gm,
+  ), ([, number, title]) => [title.trim(), number]),
+);
+const tocHeadings = headings.map((heading) => {
+  const number = heading.depth === 2 && implementationSteps.get(heading.text);
+  return number ? { ...heading, text: `${number}. ${heading.text}` } : heading;
+});
 const { articles, tech } = await catalog();
 const other = articles.filter(
   (v) =>
@@ -41,10 +51,21 @@ const related = [
               {d.requires} · {d.version} · {d.difficulty}
             </p>
             {d.verified && <small>Record reviewed {d.verified}</small>}
-            {d.example && <p>
+            {d.example && (a.id === "guides/python-sqlite" ? (
+              <dl class="article-verification">
+                <dt>Tested versions</dt>
+                <dd>{d.example.versions}</dd>
+                <dt>Status</dt>
+                <dd>{d.example.status} {d.example.checked}</dd>
+                <dt>Outcome</dt>
+                <dd>{d.example.details}</dd>
+                <dt>Scope</dt>
+                <dd>The local script and read-only persistence check.</dd>
+              </dl>
+            ) : <p>
               Example baseline: {d.example.versions} · {d.example.status}
               {d.example.checked && " " + d.example.checked}. {d.example.details}
-            </p>}
+            </p>)}
           </div>
         )}
         {d.section === "stacks" && (
@@ -93,12 +114,7 @@ const related = [
           </>
         )}
       </article>
-      <aside class="toc" data-tour="lesson">
-        <div class="eyebrow">On this page</div>
-        {headings.map((h) => (
-          <a href={"#" + h.slug}>{h.text}</a>
-        ))}
-      </aside>
+      <ArticleToc headings={tocHeadings} />
     </div>
   </div>
 </Layout>

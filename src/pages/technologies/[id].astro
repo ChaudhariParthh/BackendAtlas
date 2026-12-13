@@ -106,8 +106,14 @@ const related = articles.filter(
             </>
           ) : i === 2 ? (
             <>
+              {t.id === "flask" && note.data.prerequisites && (
+                <div class="callout">
+                  <strong>Before you begin</strong>
+                  <p>{note.data.prerequisites}</p>
+                </div>
+              )}
               <Content />
-              {note.data.prerequisites && <p>Prerequisites: {note.data.prerequisites}</p>}
+              {t.id !== "flask" && note.data.prerequisites && <p>Prerequisites: {note.data.prerequisites}</p>}
               {note.data.example && <p>
                 Example baseline: {note.data.example.versions} · {note.data.example.status}
                 {note.data.example.checked && " " + note.data.example.checked}. {note.data.example.details}

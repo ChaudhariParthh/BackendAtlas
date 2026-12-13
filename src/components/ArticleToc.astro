@@ -1,0 +1,117 @@
+---
+import type { MarkdownHeading } from "astro";
+
+type Entry = MarkdownHeading & { children: Entry[] };
+type Props = { headings: MarkdownHeading[]; entries?: never } | { entries: Entry[]; headings?: never };
+
+const { headings, entries } = Astro.props;
+const roots: Entry[] = [];
+const ancestors: Entry[] = [];
+for (const heading of headings ?? []) {
+  const entry: Entry = { ...heading, children: [] };
+  while (ancestors.length && ancestors[ancestors.length - 1].depth >= entry.depth) {
+    ancestors.pop();
+  }
+  (ancestors[ancestors.length - 1]?.children ?? roots).push(entry);
+  ancestors.push(entry);
+}
+---
+
+{entries ? (
+  <ul class="toc-list">
+    {entries.map(({ slug, text, children }) => (
+      <li>
+        <a href={"#" + slug}>{text}</a>
+        {children.length > 0 && (
+          <details class="toc-group">
+            <summary>Subsections <span class="toc-sr-only">of {text}</span></summary>
+            <Astro.self entries={children} />
+          </details>
+        )}
+      </li>
+    ))}
+  </ul>
+) : (
+  <aside class="article-toc" data-tour="lesson">
+    <nav aria-label="On this page">
+      <details class="toc-panel">
+        <summary class="toc-title">On this page</summary>
+        <Astro.self entries={roots} />
+      </details>
+    </nav>
+  </aside>
+)}
+
+<script>
+  const narrow = matchMedia("(max-width: 800px)");
+  function syncToc() {
+    document.querySelectorAll<HTMLDetailsElement>(".article-toc .toc-panel")
+      .forEach((panel) => { panel.open = !narrow.matches; });
+  }
+  syncToc();
+  narrow.addEventListener("change", syncToc);
+</script>
+
+<style>
+  .article-toc {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    max-height: calc(100dvh - 40px);
+    overflow: auto;
+    border-left: 1px solid var(--border);
+    padding: 4px 8px 4px 20px;
+  }
+  .toc-panel, .toc-group {
+    background: transparent;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .toc-panel::details-content, .toc-group::details-content {
+    transition: none;
+  }
+  .toc-title {
+    font: 10px var(--mono);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-block: 8px;
+  }
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .toc-group {
+    margin-inline-start: 12px;
+  }
+  .toc-group summary, .toc-list a {
+    color: var(--dim);
+    font-size: 14px;
+    min-height: 24px;
+    padding: 4px 0;
+    overflow-wrap: anywhere;
+  }
+  .toc-list a { display: block; }
+  .toc-list a:hover { color: var(--accent); }
+  .article-toc :global(:focus-visible) { outline-offset: 0; }
+  .toc-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (max-width: 800px) {
+    .article-toc {
+      position: static;
+      grid-row: 1;
+      max-height: none;
+      border: 1px solid var(--border);
+      padding-inline: 12px;
+    }
+    .toc-title { padding-block: 12px; }
+  }
+</style>

@@ -18,13 +18,18 @@ Read the [API fundamentals](/fundamentals/apis/), [database fundamentals](/funda
 2. Configure the application’s database driver and test one parameterized read.
 3. Implement the operation for private notes and test its failure path.
 
-## Prepare a local project
+## <span data-implementation-step="1"></span>Prepare a local project
+
+<div class="callout">
+<strong>Before you begin</strong>
 
 Use Python 3.10 or newer with `sqlite3` and create a new writable project directory. Follow the Flask profile's quick start to create and activate a virtual environment and install Flask. Have `curl` available for checking the responses. On Windows, use `curl.exe` if PowerShell resolves `curl` to a different command.
 
+</div>
+
 Save the example below as `app.py`. It uses Flask's instance directory, which is `instance/` beside `app.py` in this layout. The database lives at `instance/notes.sqlite3`. Keep that directory writable by the application user and outside any folder served as public assets. Use sample data on localhost for this exercise. The endpoints do not require authentication.
 
-## Implement the notes API
+## <span data-implementation-step="2"></span>Implement the notes API
 
 The `/health` route reuses the Flask quick start. The database operations follow the [Python and SQLite guide](/guides/python-sqlite/) by binding values to `?` placeholders and closing connections after use.
 
@@ -86,7 +91,7 @@ def get_note(note_id):
 
 The initialization command creates the table if it is missing and leaves existing rows in place. A successful write commits before Flask returns `201`. If an exception interrupts the write transaction, the connection context rolls it back. Both route handlers close their database connection when the query is finished. The health check confirms Flask responds and does not query SQLite.
 
-## Run and verify locally
+## <span data-implementation-step="3"></span>Run and verify locally
 
 From the project directory, initialize twice and then start Flask. Both initialization runs should print `Database ready.`.
 
@@ -118,11 +123,18 @@ Stop Flask with Ctrl+C, run `init-db` again, and restart Flask from the same dir
 
 ## Tested environment
 
-On Windows, the documented example passed in a fresh virtual environment with Python 3.10.6, Flask 3.1.3 installed with `python -m pip install Flask==3.1.3`, and SQLite 3.37.2.
+<dl class="article-verification">
+<dt>Tested versions</dt>
+<dd>Windows, Python 3.10.6, Flask 3.1.3, and SQLite 3.37.2. Flask was installed in a fresh virtual environment with <code>python -m pip install Flask==3.1.3</code>.</dd>
+<dt>Outcomes</dt>
+<dd>Initialization succeeded twice. The documented curl commands returned <code>200</code> for health, <code>201</code> for creation, <code>200</code> for retrieval, <code>400</code> for a blank title, and <code>404</code> for a missing ID, with the documented JSON bodies. The saved note still returned <code>200</code> after another initialization and a server restart.</dd>
+<dt>Earlier checks</dt>
+<dd>Flask 2.2.2 returned <code>400</code> for non-string titles, a JSON array, and malformed JSON, and <code>404</code> for an out-of-range ID.</dd>
+<dt>Scope</dt>
+<dd>A local Flask server and temporary project storage. Deployment checks are listed under <a href="#production-readiness">Production readiness</a>.</dd>
+</dl>
 
-With a temporary project directory and a real local Flask server, initialization succeeded twice. The documented curl commands returned `200` for health, `201` for creation, `200` for retrieval, `400` for a blank title, and `404` for a missing ID, with the documented JSON bodies. The saved note still returned `200` after another initialization and a server restart. Earlier local checks on Flask 2.2.2 also returned `400` for non-string titles, a JSON array, and malformed JSON, and `404` for an out-of-range ID.
-
-## Connect a browser to the API
+## <span data-implementation-step="4"></span>Connect a browser to the API
 
 Save this example as `static/notes.html` beside `app.py` and open `http://127.0.0.1:5000/static/notes.html` with Flask running. Flask serves the HTML and the API at the same origin, meaning the scheme, host, and port match. The browser can use relative URLs such as `/notes` in that setup. [Flask static files](https://flask.palletsprojects.com/en/stable/quickstart/#static-files)
 
@@ -236,7 +248,14 @@ When a separate frontend server uses a different scheme, host, or port, direct b
 
 ### Browser verification
 
-On Windows, Chromium 160.0.8195.19 ran the documented page against the same Flask 3.1.3 backend and temporary database. The page showed the initial and loading states, created and retrieved a note, and retrieved it again by ID after refresh. It displayed a title containing HTML markup as literal text. Invalid form input, an HTTP `400` from Flask, a missing note, and a stopped Flask server produced the expected messages. After Flask restarted, the same page retrieved the saved note again.
+<dl class="article-verification">
+<dt>Tested versions</dt>
+<dd>Chromium 160.0.8195.19 on Windows with the same Flask 3.1.3 backend.</dd>
+<dt>Outcomes</dt>
+<dd>The page showed the initial and loading states, created and retrieved a note, and retrieved it again by ID after refresh. It displayed a title containing HTML markup as literal text. Invalid form input, an HTTP <code>400</code> from Flask, a missing note, and a stopped Flask server produced the expected messages. After Flask restarted, the same page retrieved the saved note again.</dd>
+<dt>Scope</dt>
+<dd>The documented browser page against the local server and temporary database.</dd>
+</dl>
 
 ## Build with AI
 
@@ -246,33 +265,58 @@ You choose the local environment, port, frontend origin or proxy, and persistent
 
 ### 1. Inspect the project
 
+<div class="article-prompt">
+<div class="article-prompt-label">AI prompt</div>
+
 ```text
 Inspect the project read-only. Locate the app entry point, existing routes, database configuration and migrations, note-related UI, and test commands. Identify any conflicts with GET /health, POST /notes, and GET /notes/<id>. Preserve all files. Run only existing checks that leave project files and data untouched. Report the evidence and propose the smallest compatible changes. Stop here if checks fail, cannot run safely, or a route conflict needs my decision.
 ```
 
+</div>
+
 ### 2. Establish Flask
+
+<div class="article-prompt">
+<div class="article-prompt-label">AI prompt</div>
 
 ```text
 Add the documented Flask health check using the project's existing app setup. Keep all existing routes, configuration, and behavior. GET /health must return HTTP 200 and JSON {"ok":true}. Run an HTTP or Flask test-client check and the relevant existing route tests. Report the actual status, response, and test results. Stop here if validation fails.
 ```
 
+</div>
+
 ### 3. Add SQLite persistence
+
+<div class="article-prompt">
+<div class="article-prompt-label">AI prompt</div>
 
 ```text
 Implement only the notes API and repeatable database initialization. Reuse the project's migration conventions and the data path I approved outside public assets. Close connections after use and bind SQL values as parameters. POST /notes accepts a JSON title of 1 to 100 characters after trimming and returns 201 with {id,title}; invalid input returns 400. GET /notes/<id> returns 200 with {id,title} or 404 for a missing note. Preserve existing routes and data. Use a temporary database to check repeatable initialization, creation, retrieval, invalid input, missing IDs, and persistence after a server restart. Report actual responses and stop here if any check fails.
 ```
 
+</div>
+
 ### 4. Connect the existing frontend
+
+<div class="article-prompt">
+<div class="article-prompt-label">AI prompt</div>
 
 ```text
 Wire the existing note controls to POST /notes and GET /notes/<id> using the frontend's current request and rendering patterns. Preserve its framework, styling, navigation, and unrelated functionality. Use relative API URLs under the same origin or the proxy I configured. Render titles as text and handle loading, success, no result, validation errors, HTTP errors, and network failures. With temporary storage, check creation, lookup after refresh, invalid input, a missing ID, and an unavailable backend in the browser. Show the observed results and stop here if any check fails.
 ```
 
+</div>
+
 ### 5. Verify the implementation
+
+<div class="article-prompt">
+<div class="article-prompt-label">AI prompt</div>
 
 ```text
 Verify the integrated implementation without changing files. Run relevant existing regressions and repeat the documented API and browser checks with temporary storage. Confirm initialization preserves records, the saved ID works after browser refresh and server restart, and markup in a title displays as text. Report the environment, commands, actual HTTP statuses, visible UI states, and any skipped checks. Stop and report the first failure before calling the implementation verified.
 ```
+
+</div>
 
 Independently confirm the app uses the intended database path, the page connects to the intended API origin, and existing routes and screens still work. Reopen a saved note after restarting Flask and check invalid input, missing records, and a stopped server in your browser.
 
@@ -280,11 +324,19 @@ Independently confirm the app uses the intended database path, the page connects
 
 ### HTTP and browser requests
 
+<details class="article-troubleshooting">
+<summary>Connection, response, and CORS errors</summary>
+
 - **The page says it cannot reach the API.** Request `/health` directly on the Flask host and port. If the connection is refused and Flask logs no request, check whether the process is listening at that address. Start the local server or correct the URL, then confirm `/health` returns `200` and retry the browser action. The health check only confirms that Flask responds.
 - **The API returns an HTTP error.** In the browser's Network panel, check the method, URL, status, and response body. A `400` on creation points to the JSON body or title. A `404` with `note not found` means the lookup found no matching ID. For a `500`, read the Flask traceback before changing anything. Correct the input, URL, or reported server fault, then confirm the original request returns the documented response. [Fetch response handling](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#checking_response_status)
 - **A direct request works but the browser reports a CORS error.** Compare the page and API origins. Check the console and the JSON POST's `OPTIONS` preflight in the Network panel. A missing or mismatched allow-origin header can block the browser request. Serve both from the same origin, use a same-origin proxy, or configure the API to allow the exact frontend origin and required methods and headers. Retry from the browser and check that it can read the response. [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
 
+</details>
+
 ### SQLite storage
+
+<details class="article-troubleshooting">
+<summary>Database paths, tables, permissions, locks, and persistence</summary>
 
 Use the steps below to identify which file and operation failed. The [Python and SQLite guide](/guides/python-sqlite/#security-and-troubleshooting) covers the underlying SQLite errors. [SQLite result codes](https://sqlite.org/rescode.html)
 
@@ -293,6 +345,8 @@ Use the steps below to identify which file and operation failed. The [Python and
 - **SQLite cannot open the file or reports it as read-only.** Check the file, its parent directory, and the underlying mount as the service user. If access is missing, grant that user only the access it needs to the intended directory and file. Confirm the service can create and retrieve a disposable note without broadening public access.
 - **Writes fail with `database is locked`.** Check the traceback and whether another process or request is holding a transaction open. End transactions you control and keep database work short. After the lock clears, check whether the first write took effect before retrying the POST, which can create a second note. Verify with overlapping writes against a temporary database.
 - **A note disappears after restart or redeploy.** Record the create response and confirm the ID can be retrieved before restarting. If it disappears only afterward, compare the resolved path and storage mount before and after. Attach persistent local storage and use the same file across deploys. Recover missing data from a verified backup if available. Repeat create, restart, and retrieve in staging, including a redeploy if that is when data disappeared.
+
+</details>
 
 ## Fit and limitations
 
