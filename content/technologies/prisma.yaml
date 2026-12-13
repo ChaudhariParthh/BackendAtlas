@@ -32,6 +32,8 @@ sources:
 verified: "2026-12-12"
 alternatives:
   - drizzle
+alternativeContext:
+  drizzle: For typed relational data access in TypeScript, choose Drizzle when you want schema definitions in TypeScript and queries shaped like SQL. Moving from Prisma means translating models and client calls, selecting a driver, and reconciling Drizzle Kit migrations with the existing database and migration history.
 compatible:
   - postgresql
   - sqlite

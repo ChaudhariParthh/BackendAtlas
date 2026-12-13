@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import CategoryRows from "../components/CategoryRows.astro";
 import Mark from "../components/Mark.astro";
-import { catalog } from "../lib/catalog";
+import { articleRoute, catalog } from "../lib/catalog";
 import {
   Search,
   ArrowRight,
@@ -125,7 +125,7 @@ const journey = [
             .filter((a) => a.data.section === s)
             .slice(0, 3)
             .map((a) => (
-              <a href={"/" + a.id + "/"}>
+              <a href={articleRoute(a).href}>
                 <Compass />
                 <h3>{a.data.title}</h3>
                 <p>{a.data.summary}</p>

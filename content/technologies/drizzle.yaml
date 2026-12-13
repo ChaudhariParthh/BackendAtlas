@@ -32,6 +32,8 @@ sources:
 verified: "2026-12-12"
 alternatives:
   - prisma
+alternativeContext:
+  prisma: For typed relational data access in TypeScript, choose Prisma when you prefer a generated client with model-oriented queries and nested writes. Moving from Drizzle means translating the schema to Prisma models, generating the client, rewriting queries, and baselining the existing database if you adopt Prisma Migrate.
 compatible:
   - sqlite
 releases:

@@ -36,6 +36,12 @@ alternatives:
   - express
 compatible:
   - sqlalchemy
+compatibility:
+  sqlalchemy:
+    claim: Flask 3.1 on Python 3.9 or newer can use SQLAlchemy 2.x through the Flask-SQLAlchemy 3.1.1 extension. The extension declares Flask 2.2.5 or newer and SQLAlchemy 2.0.16 or newer as dependencies.
+    source: https://github.com/pallets-eco/flask-sqlalchemy/blob/3.1.1/pyproject.toml
+    status: verified
+    checked: "2026-12-13"
 
 logo:
   file: /technology/flask.svg

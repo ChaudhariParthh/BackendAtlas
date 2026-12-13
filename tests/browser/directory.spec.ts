@@ -53,6 +53,13 @@ test("production routes, assets, console and internal links", async ({
 }) => {
   const errors: string[] = [],
     links = new Set<string>();
+  const articlePaths = new Set(
+    readdirSync("content/articles", { recursive: true }).map(String)
+      .filter((file) => /\.(md|mdx)$/.test(file))
+      .map((file) => "/" + file.replaceAll("\\", "/").replace(/\.(md|mdx)$/, "/")),
+  );
+  const articleIds = new Map<string, string[]>();
+  const articleFragments = new Set<string>();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
@@ -63,10 +70,13 @@ test("production routes, assets, console and internal links", async ({
   for (const file of readdirSync("dist/client", { recursive: true })
     .map(String)
     .filter((f) => f.endsWith("index.html"))) {
-    await page.goto(
-      "/" + file.replaceAll("\\", "/").replace(/index\.html$/, ""),
-    );
+    const path = "/" + file.replaceAll("\\", "/").replace(/index\.html$/, "");
+    await page.goto(path);
     await expect(page.locator("h1")).toHaveCount(1);
+    if (articlePaths.has(path))
+      articleIds.set(path, await page.locator("[id]").evaluateAll((elements) =>
+        elements.map((element) => element.id),
+      ));
     for (const width of [320, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(
@@ -77,11 +87,21 @@ test("production routes, assets, console and internal links", async ({
       ).toBe(true);
     }
     for (const a of await page
-      .locator('a[href^="/"]')
+      .locator('a[href^="/"], a[href^="#"]')
       .evaluateAll((as) =>
-        as.map((a) => a.getAttribute("href")!.split("#")[0]),
-      ))
-      links.add(a);
+        as.map((a) => a.getAttribute("href")!),
+      )) {
+      const [target, fragment] = a.split("#", 2);
+      if (target) links.add(target);
+      const articlePath = target || path;
+      if (fragment && articlePaths.has(articlePath))
+        articleFragments.add(articlePath + "#" + fragment);
+    }
+  }
+  expect(new Set(articleIds.keys())).toEqual(articlePaths);
+  for (const href of articleFragments) {
+    const [path, fragment] = href.split("#", 2);
+    expect(articleIds.get(path), href).toContain(decodeURIComponent(fragment));
   }
   for (const url of links)
     expect((await request.get(url)).ok(), url).toBe(true);

@@ -1,12 +1,20 @@
 ---
+import { readdirSync } from "node:fs";
+import { join, relative } from "node:path";
 import Layout from "../../layouts/Layout.astro";
 import Heading from "../../components/Heading.astro";
 import ArticleToc from "../../components/ArticleToc.astro";
-import { catalog } from "../../lib/catalog";
+import { articleRoute, catalog, validateArticleRoutes } from "../../lib/catalog";
 import { render } from "astro:content";
 export async function getStaticPaths() {
-  return (await catalog()).articles.map((a) => ({
-    params: { section: a.data.section, id: a.id.split("/").pop() },
+  const { articles } = await catalog();
+  const root = "content/articles";
+  const sourcePaths = readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(md|mdx)$/i.test(entry.name))
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)));
+  validateArticleRoutes(articles, sourcePaths);
+  return articles.map((a) => ({
+    params: articleRoute(a).params,
     props: { a },
   }));
 }
@@ -107,7 +115,7 @@ const related = [
           <>
             <h2>Read next</h2>
             {related.map((v) => (
-              <a class="line" href={"/" + v.id + "/"}>
+              <a class="line" href={articleRoute(v).href}>
                 {v.data.title} ↗
               </a>
             ))}

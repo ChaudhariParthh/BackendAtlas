@@ -33,8 +33,16 @@ sources:
 verified: "2026-12-12"
 alternatives:
   - fastify
+alternativeContext:
+  fastify: For Node.js HTTP APIs, choose Fastify when you want route schemas to drive validation and response serialization. Moving from Express means adapting handlers and middleware to Fastify hooks or plugins, defining the schemas, and checking error responses and serialized payloads.
 compatible:
   - prisma
+compatibility:
+  prisma:
+    claim: Prisma's Node.js REST API example pairs Express 5.1.0 with Prisma ORM 7.0.0 and connects to Prisma Postgres through @prisma/adapter-pg 7.0.0 and pg. Prisma ORM 7 requires at least Node.js 20.19.0.
+    source: https://github.com/prisma/prisma-examples/tree/latest/orm/express
+    status: verified
+    checked: "2026-12-13"
 
 logo:
   file: /technology/express.svg

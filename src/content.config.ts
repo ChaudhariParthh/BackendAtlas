@@ -23,6 +23,9 @@ const example = z.object({
   status: z.enum(["tested", "unverified"]),
   checked: z.iso.date().optional(),
   details: str,
+}).refine((value) => value.status !== "tested" || value.checked !== undefined, {
+  path: ["checked"],
+  message: "Tested examples require a checked date",
 });
 const offerings = z
   .array(
@@ -99,7 +102,7 @@ export const collections = {
       requires: str.optional(),
       version: str.optional(),
       difficulty: str.optional(),
-      verified: str.optional(),
+      verified: z.iso.date().optional(),
       example: example.optional(),
       sources: z.array(url).default([]),
     }),

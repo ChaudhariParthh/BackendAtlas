@@ -52,6 +52,8 @@ sources:
 verified: "2026-12-12"
 alternatives:
   - sqlite
+alternativeContext:
+  sqlite: For relational persistence, choose SQLite when one application host owns the data file and writes can take turns. Moving from PostgreSQL removes the separate database service, but requires moving data, adapting PostgreSQL-specific SQL and types, and revisiting access control and backups.
 compatible:
   - sqlalchemy
 

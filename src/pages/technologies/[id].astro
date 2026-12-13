@@ -2,7 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { Code } from "astro:components";
 import Mark from "../../components/Mark.astro";
-import { catalog } from "../../lib/catalog";
+import { articleRoute, catalog } from "../../lib/catalog";
 import { getEntry, render } from "astro:content";
 export async function getStaticPaths() {
   return (await catalog()).tech.map((t) => ({
@@ -119,7 +119,7 @@ const related = articles.filter(
                 {note.data.example.checked && " " + note.data.example.checked}. {note.data.example.details}
               </p>}
               {related.map((a) => (
-                <a class="line" href={"/" + a.id + "/"}>
+                <a class="line" href={articleRoute(a).href}>
                   {a.data.title} ↗
                 </a>
               ))}

@@ -32,6 +32,8 @@ sources:
 verified: "2026-12-12"
 alternatives:
   - postgresql
+alternativeContext:
+  postgresql: For relational persistence, choose PostgreSQL when several application hosts need a shared database or concurrent writes are a core requirement. Moving from SQLite adds a database service with network connections and credentials. Plan data migration, adapt schema and queries to PostgreSQL, and verify transaction behavior and backups.
 compatible:
   - sqlalchemy
 

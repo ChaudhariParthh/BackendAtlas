@@ -13,7 +13,7 @@ flask manages application-side request handling. sqlite stores notes and model s
 ## Integration order
 
 1. Create the database and define record identifiers.
-2. Configure the application’s database driver and test one parameterized read.
+2. Use the [Python/SQLite guide](/guides/python-sqlite/#write-and-read-a-record) to practice opening a local file, binding a parameter, and confirming readback. Configure the application to use its own data file, then test one parameterized read through Flask.
 3. Implement the operation for notes and model summaries and test its failure path.
 
 ## Fit and limitations

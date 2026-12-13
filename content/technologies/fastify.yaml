@@ -33,8 +33,16 @@ sources:
 verified: "2026-12-12"
 alternatives:
   - express
+alternativeContext:
+  express: For Node.js HTTP APIs, choose Express when ordered middleware and existing Express packages fit your application. Moving from Fastify means adapting hooks and plugins to middleware, choosing how to validate requests and shape responses, and retesting those contracts.
 compatible:
   - drizzle
+compatibility:
+  drizzle:
+    claim: "Unknown for Fastify 5 and Drizzle ORM 0.45.4 as a pairing. Fastify 5 requires Node.js 20 or newer. Drizzle documents its PostgreSQL adapter for node-postgres, but the upstream sources reviewed do not confirm a Fastify integration for these versions."
+    source: https://orm.drizzle.team/docs/get-started-postgresql
+    status: unverified
+    checked: "2026-12-13"
 
 logo:
   file: /technology/fastify.svg

@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import Heading from "../../components/Heading.astro";
-import { catalog } from "../../lib/catalog";
+import { articleRoute, catalog } from "../../lib/catalog";
 export function getStaticPaths() {
   return [
     [
@@ -45,7 +45,7 @@ const items = (await catalog()).articles.filter(
     />
     <div class="library">
       {items.map((a) => (
-        <a class="line" href={"/" + a.id + "/"}>
+        <a class="line" href={articleRoute(a).href}>
           <span>
             <small>{a.data.topic}</small>
             <h3>{a.data.title}</h3>
