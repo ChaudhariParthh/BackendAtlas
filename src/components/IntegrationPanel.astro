@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { articleRoute } from "../lib/catalog";
+
+interface Props {
+  prerequisites: CollectionEntry<"notes">["data"]["prerequisites"];
+  example: CollectionEntry<"notes">["data"]["example"];
+  related: CollectionEntry<"articles">[];
+  continuation?: {
+    article: CollectionEntry<"articles">;
+    fragment: string;
+    description: string;
+  };
+}
+
+const { prerequisites, example, related, continuation } = Astro.props;
+---
+
+{prerequisites && (
+  <div class="callout">
+    <strong>Before you begin</strong>
+    <p>{prerequisites}</p>
+  </div>
+)}
+<slot />
+{example && (
+  <p>
+    Example baseline: {example.versions} · {example.status}
+    {example.checked && " " + example.checked}. {example.details}
+  </p>
+)}
+{continuation && (
+  <div class="callout">
+    <a class="continuation-link" href={articleRoute(continuation.article).href + "#" + continuation.fragment}>
+      Continue with {continuation.article.data.title}
+    </a>
+    <p>{continuation.description}</p>
+  </div>
+)}
+{related.map((article) => (
+  <a class="line" href={articleRoute(article).href}>{article.data.title} ↗</a>
+))}
+
+<style>
+  .continuation-link { text-decoration: underline; }
+</style>

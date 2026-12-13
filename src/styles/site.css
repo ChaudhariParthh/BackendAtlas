@@ -123,7 +123,6 @@ a.line,
 .choices,
 .journey,
 .tech-head,
-.tabs,
 .flow,
 .eyebrow {
   display: flex;
@@ -696,8 +695,7 @@ fieldset label {
   margin: 3px;
 }
 .scroll,
-pre,
-.tabs {
+pre {
   overflow-x: auto;
 }
 table {
@@ -726,32 +724,8 @@ th {
 .meta {
   margin: 16px 0;
 }
-.tabs {
-  border-bottom: 1px solid var(--border);
-  margin-top: 26px;
-  gap: 20px;
-}
-.tabs a {
-  flex: none;
-  font-size: 14px;
-  padding: 12px 0;
-  border-bottom: 2px solid transparent;
-}
-.tabs a[aria-selected="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.panels {
-  min-height: 370px;
-}
-.panel,
 .prose {
   overflow-wrap: anywhere;
-}
-.panel {
-  animation: appear 0.17s ease-out;
-}
-.prose {
   max-width: 76ch;
 }
 .prose h2,
@@ -1047,40 +1021,6 @@ mark {
   height: 27px;
 }
 
-/* Reserve the tallest tab panel so switching sections preserves the document position. */
-.panels:has([role="tabpanel"]) {
-  display: grid;
-}
-.panels [role="tabpanel"] {
-  grid-area: 1/1;
-  min-width: 0;
-}
-.panels [role="tabpanel"][hidden] {
-  display: block !important;
-  visibility: hidden;
-  pointer-events: none;
-}
-.tabs {
-  position: relative;
-}
-.tabs a[aria-selected="true"] {
-  anchor-name: --selected-tab;
-}
-@supports (left: anchor(left)) {
-  .tabs:after {
-    content: "";
-    position: absolute;
-    position-anchor: --selected-tab;
-    left: anchor(left);
-    width: anchor-size(width);
-    bottom: 0;
-    height: 2px;
-    background: var(--accent);
-    transition:
-      left 0.18s ease,
-      width 0.18s ease;
-  }
-}
 dialog {
   transition:
     opacity 0.21s,
@@ -1132,7 +1072,6 @@ details[open]::details-content {
 }
 @media (prefers-reduced-motion: reduce) {
   dialog,
-  .tabs:after,
   details::details-content,
   .btn svg {
     transition: none !important;
@@ -1143,14 +1082,6 @@ details[open]::details-content {
 .dir > * {
   min-width: 0;
 }
-.panel {
-  background: var(--bg);
-  animation: none;
-}
-.tabs:focus-within + .panels .panel:not([hidden]) {
-  animation: appear 0.17s ease-out;
-}
-
 @media (min-width: 801px) {
   .btn.mobile {
     display: none;

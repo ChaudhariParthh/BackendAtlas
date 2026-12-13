@@ -1,0 +1,146 @@
+---
+interface Props {
+  tabs: { id: string; label: string }[];
+}
+
+const { tabs } = Astro.props;
+---
+
+<technology-tabs>
+  <div class="tab-strip">
+    <nav aria-label="Technology sections">
+      {tabs.map(({ id, label }) => <a href={"#" + id}>{label}</a>)}
+    </nav>
+  </div>
+  <div class="panels">
+    <slot />
+  </div>
+</technology-tabs>
+
+<script>
+  const root = document.querySelector("technology-tabs")!;
+  const strip = root.querySelector<HTMLElement>(".tab-strip")!;
+  const nav = strip.querySelector("nav")!;
+  const links = [...nav.querySelectorAll("a")];
+  const panels = links.map((link) => document.getElementById(link.hash.slice(1))!);
+  nav.setAttribute("role", "tablist");
+
+  function updateOverflow() {
+    strip.toggleAttribute("data-more-left", nav.scrollLeft > 1);
+    strip.toggleAttribute("data-more-right", nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 1);
+  }
+
+  function reveal(link: HTMLAnchorElement) {
+    const viewport = nav.getBoundingClientRect();
+    const tab = link.getBoundingClientRect();
+    if (tab.left < viewport.left) nav.scrollLeft += tab.left - viewport.left;
+    else if (tab.right > viewport.right) nav.scrollLeft += tab.right - viewport.right;
+    updateOverflow();
+  }
+
+  function show() {
+    const active = links.find((a) => a.hash === location.hash) || links[0];
+    links.forEach((link, i) => {
+      const selected = active === link;
+      const panel = panels[i];
+      link.id = "tab-" + panel.id;
+      link.setAttribute("role", "tab");
+      link.setAttribute("aria-controls", panel.id);
+      link.setAttribute("aria-selected", String(selected));
+      link.tabIndex = selected ? 0 : -1;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", link.id);
+      panel.hidden = !selected;
+    });
+    reveal(active);
+  }
+
+  function select(hash: string) {
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    show();
+  }
+
+  show();
+  nav.addEventListener("scroll", updateOverflow, { passive: true });
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(() => {
+      reveal(links.find((link) => link.tabIndex === 0) || links[0]);
+    });
+    observer.observe(nav);
+    links.forEach((link) => observer.observe(link));
+  } else {
+    window.addEventListener("resize", updateOverflow);
+  }
+  window.addEventListener("hashchange", show);
+  const startBuilding = root.parentElement?.querySelector<HTMLAnchorElement>("[data-start-building]");
+  startBuilding?.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const hash = startBuilding.hash;
+    select(hash);
+    const panel = document.getElementById(hash.slice(1))!;
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "start" });
+  });
+  links.forEach((link, i) => {
+    link.onclick = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(link.hash);
+    };
+    link.onkeydown = (event) => {
+      const index = ({
+        ArrowRight: (i + 1) % links.length,
+        ArrowLeft: (i + links.length - 1) % links.length,
+        Home: 0,
+        End: links.length - 1,
+      } as Record<string, number>)[event.key];
+      if (index !== undefined) {
+        event.preventDefault();
+        select(links[index].hash);
+        links[index].focus({ preventScroll: true });
+      }
+    };
+  });
+</script>
+
+<style>
+  technology-tabs { display: block; }
+  .tab-strip { position: relative; margin-top: 26px; }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+  }
+  nav a {
+    flex: none;
+    font-size: 14px;
+    padding: 12px 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav a[aria-selected="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  nav a:focus-visible { outline-offset: -2px; }
+  .tab-strip[data-more-left]::before,
+  .tab-strip[data-more-right]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0 1px;
+    width: 14px;
+    pointer-events: none;
+  }
+  .tab-strip[data-more-left]::before {
+    inset-inline-start: 0;
+    background: linear-gradient(to right, var(--bg), transparent);
+  }
+  .tab-strip[data-more-right]::after {
+    inset-inline-end: 0;
+    background: linear-gradient(to left, var(--bg), transparent);
+  }
+  .panels > :global([role="tabpanel"]) { display: flow-root; }
+  .panels > :global([role="tabpanel"][hidden]) { display: none; }
+</style>

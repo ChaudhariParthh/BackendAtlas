@@ -2,7 +2,10 @@
 import Layout from "../../layouts/Layout.astro";
 import { Code } from "astro:components";
 import Mark from "../../components/Mark.astro";
-import { articleRoute, catalog } from "../../lib/catalog";
+import IntegrationPanel from "../../components/IntegrationPanel.astro";
+import TechnologyTabs from "../../components/TechnologyTabs.astro";
+import { catalog } from "../../lib/catalog";
+import { extractFencedCodeBlocks } from "../../lib/technology-code";
 import { getEntry, render } from "astro:content";
 export async function getStaticPaths() {
   return (await catalog()).tech.map((t) => ({
@@ -16,9 +19,7 @@ const { tech, articles, category } = await catalog();
 const note = await getEntry("notes", t.id);
 if (!note) throw Error("Missing notes for " + t.id);
 const { Content } = await render(note);
-const blocks = [
-  ...(note.body || "").matchAll(/\x60{3}(\w+)\n([\s\S]*?)\x60{3}/g),
-];
+const blocks = extractFencedCodeBlocks(note.body || "");
 const tabs = [
   "Overview",
   "Features",
@@ -32,6 +33,9 @@ const slug = (v: string) => v.toLowerCase().replaceAll(" ", "-");
 const related = articles.filter(
   (a) => a.data.section === "guides" && a.data.tech.includes(t.id),
 );
+const notesBlueprint = t.id === "flask"
+  ? articles.find((a) => a.id === "stacks/self-hosted")
+  : undefined;
 ---
 
 <Layout title={d.name} description={d.summary} type="Technology">
@@ -49,7 +53,8 @@ const related = articles.filter(
     </div>
     <p class="lead">{d.summary}</p>
     <div class="ctas">
-      <a class="btn primary" href={"/compare/?ids=" + t.id}>
+      <a class="btn primary" href="#integration" data-start-building>Start building</a>
+      <a class="btn" href={"/compare/?ids=" + t.id}>
         Add to comparison
       </a>
       {[
@@ -68,18 +73,12 @@ const related = articles.filter(
     <p class="meta" data-tour="metadata">
       {d.offerings[0].license} · Self-hosting: {d.offerings[0].selfHost} · Record reviewed {d.verified}
     </p>
-    <nav class="tabs" aria-label="Technology sections">
-      {tabs.map((n) => (
-        <a href={"#" + slug(n)}>{n}</a>
-      ))}
-    </nav>
-    <div class="panels">
+    <TechnologyTabs tabs={tabs.map((label) => ({ id: slug(label), label }))}>
       {tabs.map((n, i) => (
         <section id={slug(n)} data-tour={"panel-"+slug(n)} class="panel prose" tabindex="0">
           <h2>{n}</h2>
           {i === 0 ? (
             <>
-              <p>{d.summary}</p>
               <h3>Use case</h3>
               <p>{d.useCase}</p>
               <h3>Learning difficulty · {d.difficulty}</h3>
@@ -105,30 +104,23 @@ const related = articles.filter(
               ))}
             </>
           ) : i === 2 ? (
-            <>
-              {t.id === "flask" && note.data.prerequisites && (
-                <div class="callout">
-                  <strong>Before you begin</strong>
-                  <p>{note.data.prerequisites}</p>
-                </div>
-              )}
+            <IntegrationPanel
+              prerequisites={note.data.prerequisites}
+              example={note.data.example}
+              related={related}
+              continuation={notesBlueprint && {
+                article: notesBlueprint,
+                fragment: "connect-a-browser-to-the-api",
+                description: "Connect a browser interface to a Flask API that stores notes in SQLite and returns JSON.",
+              }}
+            >
               <Content />
-              {t.id !== "flask" && note.data.prerequisites && <p>Prerequisites: {note.data.prerequisites}</p>}
-              {note.data.example && <p>
-                Example baseline: {note.data.example.versions} · {note.data.example.status}
-                {note.data.example.checked && " " + note.data.example.checked}. {note.data.example.details}
-              </p>}
-              {related.map((a) => (
-                <a class="line" href={articleRoute(a).href}>
-                  {a.data.title} ↗
-                </a>
-              ))}
-            </>
+            </IntegrationPanel>
           ) : i === 3 ? (
-            blocks.map(([, lang, code]) => (
+            blocks.map(({ language: lang, code }) => (
               <Code
                 lang={lang as "bash" | "python" | "typescript"}
-                code={code.trimEnd()}
+                code={code}
               />
             ))
           ) : i === 4 ? (
@@ -165,8 +157,8 @@ const related = articles.filter(
           )}
         </section>
       ))}
-    </div>
-    <details>
+    </TechnologyTabs>
+    <details class="official-sources">
       <summary>Official sources</summary>
       {d.sources.map((u) => (
         <a class="line" href={u}>
@@ -176,51 +168,8 @@ const related = articles.filter(
     </details>
   </div>
 </Layout>
-<script>
-  const nav = document.querySelector(".tabs")!,
-    links = [...nav.querySelectorAll("a")];
-  nav.setAttribute("role", "tablist");
-  function show() {
-    const active = links.find((a) => a.hash === location.hash) || links[0];
-    for (const a of links) {
-      const selected = active === a,
-        p = document.getElementById(a.hash.slice(1))!;
-      a.id = "tab-" + p.id;
-      a.setAttribute("role", "tab");
-      a.setAttribute("aria-controls", p.id);
-      a.setAttribute("aria-selected", String(selected));
-      a.tabIndex = selected ? 0 : -1;
-      p.setAttribute("role", "tabpanel");
-      p.setAttribute("aria-labelledby", a.id);
-      p.hidden = !selected;
-    }
-  }
-  show();
-  window.addEventListener("hashchange", show);
-  links.forEach((a, i) => {
-    a.onclick = (e) => {
-      e.preventDefault();
-      history.pushState(null, "", a.hash);
-      show();
-    };
-    a.onkeydown = (e) => {
-      const index = (
-        {
-          ArrowRight: (i + 1) % links.length,
-          ArrowLeft: (i + links.length - 1) % links.length,
-          Home: 0,
-          End: links.length - 1,
-        } as Record<string, number>
-      )[e.key];
-      if (index !== undefined) {
-        e.preventDefault();
-        links[index].click();
-        links[index].focus();
-      }
-    };
-  });
-</script>
 
 <style>
   .evidence-link { text-decoration: underline; }
+  .official-sources a { overflow-wrap: anywhere; }
 </style>

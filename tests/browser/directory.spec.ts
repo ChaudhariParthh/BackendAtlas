@@ -31,6 +31,15 @@ test("comparison counts technologies and preserves offering-specific evidence", 
   expect(prisma).toContain("prerelease version 8.0.0-rc.28");
   expect(prisma).toContain("https://www.prisma.io/docs/orm/release-status");
 });
+test("all technology profiles render their Markdown code examples", async ({ page }) => {
+  for (const id of ["flask", "express", "fastify", "prisma", "drizzle", "sqlalchemy", "postgresql", "sqlite"]) {
+    await page.goto(`/technologies/${id}/`);
+    await page.getByRole("tab", { name: "Code examples", exact: true }).click();
+    await expect(page.getByRole("tabpanel")).toBeVisible();
+    await expect(page.getByRole("tabpanel").locator("pre").first()).toBeVisible();
+    await expect(page.getByRole("tabpanel").locator("pre").first()).not.toBeEmpty();
+  }
+});
 test("theme defaults to System and follows OS changes", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
