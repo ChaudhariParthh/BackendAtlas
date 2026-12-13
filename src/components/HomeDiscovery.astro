@@ -96,7 +96,6 @@ const values = [
       <div class="technology-grid">
         {technologies.map(({ id, name, logo, description, tags }) => (
           <a class:list={["card", "technology-card", {
-            emphasis: id === "flask",
             "dark-logo": ["flask", "express", "fastify", "prisma"].includes(id),
           }]} href={`/technologies/${id}/`} draggable="false">
             <Mark logo={logo} />
@@ -228,7 +227,12 @@ const values = [
   .technology-shelf { position: relative; }
   .technology-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .technology-card { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(11px, 1.4vw, 20px); }
-  .technology-card.emphasis { border-color: var(--accent); }
+  .technology-card:hover,
+  .technology-card:focus-visible {
+    border-color: var(--accent);
+    background: var(--home-accent-surface);
+    color: var(--text);
+  }
   .technology-card :global(.mark) { width: 39px; height: 39px; margin-bottom: 7px; border: 0; background: transparent; }
   .technology-card :global(.mark img) { width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
   :global([data-theme="dark"]) .dark-logo :global(.mark img) { filter: brightness(0) invert(.92); }
