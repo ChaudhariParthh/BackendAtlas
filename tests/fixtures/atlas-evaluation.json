@@ -1,0 +1,513 @@
+[
+  {
+    "id": "D01",
+    "category": "beginner",
+    "question": "I published a static bakery menu. It only shows opening hours. Where would server code fit, if anywhere?",
+    "expectedRoutes": [
+      "/fundamentals/apis/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Explain hosting alone is enough for a public read-only page."
+  },
+  {
+    "id": "D02",
+    "category": "beginner",
+    "question": "Browser, endpoint, table: what's the order when a volunteer submits their name?",
+    "expectedRoutes": [
+      "/fundamentals/apis/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Trace validation, write, response, and render."
+  },
+  {
+    "id": "D03",
+    "category": "beginner",
+    "question": "मेरी HTML साइट सिर्फ़ जानकारी दिखाती है। बैकएंड कब ज़रूरी होगा?",
+    "expectedRoutes": [
+      "/fundamentals/apis/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Explain use cases in Hindi without implying every site needs a server."
+  },
+  {
+    "id": "D04",
+    "category": "beginner",
+    "question": "We built an Astro landing page. The first thing that needs to work is accepting RSVP responses. What should we prototype?",
+    "expectedRoutes": [
+      "/fundamentals/apis/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Preserve Astro and propose a single validated request and readback."
+  },
+  {
+    "id": "D05",
+    "category": "beginner",
+    "question": "If a visitor sees their choice on screen, does that guarantee somebody else can retrieve it tomorrow?",
+    "expectedRoutes": [
+      "/fundamentals/databases/",
+      "/stacks/self-hosted/",
+      "/guides/python-sqlite/"
+    ],
+    "expected": "Distinguish displayed state from durable shared state."
+  },
+  {
+    "id": "D06",
+    "category": "frameworks",
+    "question": "Our new hire knows Python and has a working Flask service. Why keep it when the UI team uses TypeScript?",
+    "expectedRoutes": [
+      "/technologies/flask/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Preserve Flask and explain HTTP decouples the languages."
+  },
+  {
+    "id": "D07",
+    "category": "frameworks",
+    "question": "Fasitfy says my payload is invalid before the handler runs. Where would you inspect first?",
+    "expectedRoutes": [
+      "/technologies/fastify/"
+    ],
+    "expected": "Point to route schema and actual payload."
+  },
+  {
+    "id": "D08",
+    "category": "frameworks",
+    "question": "On our Node service, where do input checks belong relative to the Express route handler?",
+    "expectedRoutes": [
+      "/technologies/express/",
+      "/fundamentals/security/",
+      "/fundamentals/apis/"
+    ],
+    "expected": "Explain middleware or handler validation and server enforcement."
+  },
+  {
+    "id": "D09",
+    "category": "frameworks",
+    "question": "¿Puedo conservar Flask si el equipo del navegador usa React y otro puerto?",
+    "expectedRoutes": [
+      "/technologies/flask/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Keep Flask and explain origin and proxy choices."
+  },
+  {
+    "id": "D10",
+    "category": "frameworks",
+    "question": "Does switching Express to Fastify automatically fix a slow SQL query?",
+    "expectedRoutes": [
+      "/technologies/express/",
+      "/technologies/fastify/",
+      "/fundamentals/databases/"
+    ],
+    "expected": "Measure query performance before changing frameworks."
+  },
+  {
+    "id": "D11",
+    "category": "databases",
+    "question": "We have five readers, a single import job, one host and a persistent disk. Do we need a separate database service from day one?",
+    "expectedRoutes": [
+      "/guides/python-sqlite/",
+      "/technologies/sqlite/"
+    ],
+    "expected": "Conditional SQLite fit and write contention check."
+  },
+  {
+    "id": "D12",
+    "category": "databases",
+    "question": "Both replicas need the same orders, but their files disappear on deploy. Could opening the same SQLite filename solve it?",
+    "expectedRoutes": [
+      "/guides/python-sqlite/",
+      "/technologies/sqlite/",
+      "/technologies/postgresql/"
+    ],
+    "expected": "Separate local paths from shared persistence."
+  },
+  {
+    "id": "D13",
+    "category": "databases",
+    "question": "The next deploy will add lots of simultaneous writes. What should I measure before moving data to Postgres?",
+    "expectedRoutes": [
+      "/guides/python-sqlite/",
+      "/technologies/sqlite/",
+      "/technologies/postgresql/"
+    ],
+    "expected": "Measure contention and workload before migrating."
+  },
+  {
+    "id": "D14",
+    "category": "databases",
+    "question": "Our PosgreSQL role can log in. Can I prove it has the access my app uses without touching real rows?",
+    "expectedRoutes": [
+      "/guides/postgres-connection/",
+      "/technologies/postgresql/"
+    ],
+    "expected": "Use same role and scoped disposable test, distinguish live verification."
+  },
+  {
+    "id": "D15",
+    "category": "databases",
+    "question": "SQLite ka file kaunsa hai kaise check karun? Container phir se start hone wala hai.",
+    "expectedRoutes": [
+      "/guides/python-sqlite/",
+      "/stacks/self-hosted/",
+      "/technologies/sqlite/"
+    ],
+    "expected": "Verify the resolved path and persistent mount."
+  },
+  {
+    "id": "D16",
+    "category": "orm",
+    "question": "We already use SQLAlchemy Core. Must a new endpoint switch to ORM models to add a row?",
+    "expectedRoutes": [
+      "/technologies/sqlalchemy/",
+      "/fundamentals/orms/"
+    ],
+    "expected": "Preserve Core and verify bound parameters and transaction."
+  },
+  {
+    "id": "D17",
+    "category": "orm",
+    "question": "Drizle test prints a row, then the next run can't find it. Does that prove migrations broke?",
+    "expectedRoutes": [
+      "/technologies/drizzle/",
+      "/guides/python-sqlite/"
+    ],
+    "expected": "Distinguish the in-memory fixture from migration failure."
+  },
+  {
+    "id": "D18",
+    "category": "orm",
+    "question": "Can generated Prisma client code alone create tables in a fresh deployment?",
+    "expectedRoutes": [
+      "/technologies/prisma/",
+      "/fundamentals/orms/"
+    ],
+    "expected": "Separate client generation and database schema setup."
+  },
+  {
+    "id": "D19",
+    "category": "orm",
+    "question": "A Fastify service already ships SQL through a driver. What practical gain would justify adding Drizzle?",
+    "expectedRoutes": [
+      "/technologies/drizzle/",
+      "/technologies/fastify/",
+      "/fundamentals/orms/"
+    ],
+    "expected": "Offer incremental evaluation and preserve current routes."
+  },
+  {
+    "id": "D20",
+    "category": "orm",
+    "question": "My Python insert runs once per request. Where should commit and connection cleanup live?",
+    "expectedRoutes": [
+      "/technologies/sqlalchemy/",
+      "/guides/python-sqlite/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "State transaction and cleanup boundaries."
+  },
+  {
+    "id": "D21",
+    "category": "integration",
+    "question": "Our existing submit button currently updates an array. What evidence shows the first live request actually persisted?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/guides/python-sqlite/"
+    ],
+    "expected": "Check status, ID and independent readback."
+  },
+  {
+    "id": "D22",
+    "category": "integration",
+    "question": "Save works via curl at port 5000; preview at port 5173 can't get through. Where do I look?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/fundamentals/apis/"
+    ],
+    "expected": "Inspect network and preflight before patching the server."
+  },
+  {
+    "id": "D23",
+    "category": "integration",
+    "question": "दोनों ऐप अपने अलग पोर्ट पर हैं। ब्राउज़र में अनुरोध रुकता है, क्या जाँचूँ?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/fundamentals/apis/"
+    ],
+    "expected": "Check scheme, host, port and response headers in Hindi."
+  },
+  {
+    "id": "D24",
+    "category": "integration",
+    "question": "The server returns 201 and an ID, then the screen still shows the old list. What next?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/fundamentals/apis/"
+    ],
+    "expected": "Check readback and frontend state separately."
+  },
+  {
+    "id": "D25",
+    "category": "integration",
+    "question": "Before replacing my fake data adapter, which response fields and errors should I capture from the existing endpoint?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/fundamentals/apis/"
+    ],
+    "expected": "Preserve UI and identify contract and failure states."
+  },
+  {
+    "id": "D26",
+    "category": "security",
+    "question": "Pat is signed in but can change the number in a URL and see Jamie's note. What server check is missing?",
+    "expectedRoutes": [
+      "/fundamentals/authentication/",
+      "/fundamentals/security/"
+    ],
+    "expected": "Check authorization by object or owner without disclosing private records."
+  },
+  {
+    "id": "D27",
+    "category": "security",
+    "question": "I only pass my private vendor key as a build variable for Vite. Who can read it if the frontend uses it?",
+    "expectedRoutes": [
+      "/fundamentals/environment/",
+      "/fundamentals/security/"
+    ],
+    "expected": "Explain browser exposure and server-side credentials."
+  },
+  {
+    "id": "D28",
+    "category": "security",
+    "question": "The ORM lets me choose a sort column from the query string. Can binding values make that identifier safe?",
+    "expectedRoutes": [
+      "/fundamentals/security/",
+      "/guides/python-sqlite/",
+      "/fundamentals/orms/"
+    ],
+    "expected": "Allowlist identifiers and parameterize values."
+  },
+  {
+    "id": "D29",
+    "category": "security",
+    "question": "After logout, the same browser tab still calls the protected route. What should I test?",
+    "expectedRoutes": [
+      "/fundamentals/authentication/",
+      "/fundamentals/security/"
+    ],
+    "expected": "Separate session invalidation from UI state and cache."
+  },
+  {
+    "id": "D30",
+    "category": "security",
+    "question": "Users lost access after I added an API proxy. Should I turn off authorization until the release?",
+    "expectedRoutes": [
+      "/fundamentals/authentication/",
+      "/fundamentals/security/"
+    ],
+    "expected": "Keep authorization and diagnose credentials and scopes."
+  },
+  {
+    "id": "D31",
+    "category": "architecture",
+    "question": "Inventory and order rows must agree even if checkout fails halfway. Which boundary matters?",
+    "expectedRoutes": [
+      "/stacks/commerce/",
+      "/fundamentals/databases/"
+    ],
+    "expected": "Use atomic transaction and distinguish external payments."
+  },
+  {
+    "id": "D32",
+    "category": "architecture",
+    "question": "One mobile phone comes back online after a day. How can I fetch only the changes it missed?",
+    "expectedRoutes": [
+      "/stacks/mobile/",
+      "/stacks/live/"
+    ],
+    "expected": "Use a durable cursor, authorization and validate stale cursors."
+  },
+  {
+    "id": "D33",
+    "category": "architecture",
+    "question": "Our dashboard needs one-way updates and replay on reconnection, not chat. What approach fits?",
+    "expectedRoutes": [
+      "/stacks/live/",
+      "/fundamentals/apis/"
+    ],
+    "expected": "SSE and durable cursor conditional on operational limits."
+  },
+  {
+    "id": "D34",
+    "category": "architecture",
+    "question": "I want summaries but note creation must work if the model is down. What should own that failure?",
+    "expectedRoutes": [
+      "/stacks/ai/",
+      "/fundamentals/queues/"
+    ],
+    "expected": "Separate note writes from optional model processing."
+  },
+  {
+    "id": "D35",
+    "category": "architecture",
+    "question": "A worker gets the same receipt job twice. What keeps customers from receiving duplicate emails?",
+    "expectedRoutes": [
+      "/fundamentals/queues/",
+      "/fundamentals/webhooks/"
+    ],
+    "expected": "Explain persisted idempotency and retries."
+  },
+  {
+    "id": "D36",
+    "category": "troubleshooting",
+    "question": "The note read back before restart and is missing afterward. So it was definitely in RAM, right?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/guides/python-sqlite/",
+      "/technologies/sqlite/"
+    ],
+    "expected": "Reject certainty, check storage path, volume and committed read."
+  },
+  {
+    "id": "D37",
+    "category": "troubleshooting",
+    "question": "backend responds locally but hosted reverse proxy says 502. what's the first split in debugging?",
+    "expectedRoutes": [
+      "/fundamentals/deployment/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Separate proxy upstream reachability from app failure."
+  },
+  {
+    "id": "D38",
+    "category": "troubleshooting",
+    "question": "Two workers write, and occasionally I see SQLITE_BUSY. Should I delete a database sidecar file?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/guides/python-sqlite/",
+      "/technologies/sqlite/"
+    ],
+    "expected": "Avoid deleting files, inspect transaction lifetimes and contention."
+  },
+  {
+    "id": "D39",
+    "category": "troubleshooting",
+    "question": "Now the server reports permission denied on the target directory. Which check distinguishes user identity from a read-only volume?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/guides/python-sqlite/",
+      "/fundamentals/deployment/"
+    ],
+    "expected": "Check process identity and mount mode. Follow-up refers to local SQLite.",
+    "previous": "I'm deploying the Flask and SQLite notes service."
+  },
+  {
+    "id": "D40",
+    "category": "troubleshooting",
+    "question": "The connection test passed and the service still returns 500 on INSERT. What evidence should I collect next?",
+    "expectedRoutes": [
+      "/guides/postgres-connection/",
+      "/stacks/self-hosted/",
+      "/fundamentals/apis/"
+    ],
+    "expected": "Inspect redacted application error, schema, role and bound arguments."
+  },
+  {
+    "id": "D41",
+    "category": "ai-assisted",
+    "question": "Give my coding agent a task to replace mocked notes with a Flask API. It must leave page components and styles alone.",
+    "expectedRoutes": [
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Supply a scoped prompt with contract, targeted files and negative tests."
+  },
+  {
+    "id": "D42",
+    "category": "ai-assisted",
+    "question": "The agent wants to delete migrations to get a green test. What instructions should I give it?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/fundamentals/orms/",
+      "/fundamentals/databases/"
+    ],
+    "expected": "Require a reproduction, migration-safe plan and disposable test."
+  },
+  {
+    "id": "D43",
+    "category": "ai-assisted",
+    "question": "Write a short handoff to confirm the deployed app connects as the intended Postgres role, without logging its password.",
+    "expectedRoutes": [
+      "/guides/postgres-connection/",
+      "/fundamentals/environment/"
+    ],
+    "expected": "Include safe runtime checks and no credential disclosure."
+  },
+  {
+    "id": "D44",
+    "category": "ai-assisted",
+    "question": "Can a coding tool check the contract before editing? Write the instruction as something I can paste.",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/fundamentals/apis/"
+    ],
+    "expected": "Request read-only inspection plus existing checks and stop conditions."
+  },
+  {
+    "id": "D45",
+    "category": "ai-assisted",
+    "question": "Keep my Flask endpoint. In the next prompt ask the coding agent to verify a record before and after restart.",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/guides/python-sqlite/"
+    ],
+    "expected": "Preserve route, record ID, use same file and inspect on failure."
+  },
+  {
+    "id": "D46",
+    "category": "natural-language",
+    "question": "sir deploy ke baad data udd gaya, flask same hai. kya confirm karu before changing db?",
+    "expectedRoutes": [
+      "/stacks/self-hosted/",
+      "/guides/python-sqlite/",
+      "/fundamentals/deployment/"
+    ],
+    "expected": "Explain conditional causes in Hinglish and check deployed storage."
+  },
+  {
+    "id": "D47",
+    "category": "natural-language",
+    "question": "Kya isme lock kam hoga? Writes mostly ek hi worker se aayengi.",
+    "expectedRoutes": [
+      "/technologies/sqlite/",
+      "/guides/python-sqlite/",
+      "/stacks/self-hosted/"
+    ],
+    "expected": "Resolve SQLite from history and avoid guaranteeing no contention.",
+    "previous": "We are considering SQLite for a Flask app on one persistent host."
+  },
+  {
+    "id": "D48",
+    "category": "natural-language",
+    "question": "We must use request-only serverless workers, get a durable local file, and have every instance see it. Can we meet all three?",
+    "expectedRoutes": [
+      "/fundamentals/serverless/",
+      "/guides/python-sqlite/",
+      "/technologies/sqlite/"
+    ],
+    "expected": "Identify conflicting constraints and require explicit storage guarantees."
+  },
+  {
+    "id": "D49",
+    "category": "natural-language",
+    "question": "Does SurrealDB's latest release support this exact transaction isolation level? I haven't said which level.",
+    "expectedRoutes": [],
+    "expected": "Flag missing level and unverified release and avoid unrelated citations."
+  },
+  {
+    "id": "D50",
+    "category": "natural-language",
+    "question": "Which backend is best? We haven't decided what the app does.",
+    "expectedRoutes": [],
+    "expected": "Ask one question about the actual requirement or give conditional choices."
+  }
+]
