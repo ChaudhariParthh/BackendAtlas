@@ -1,0 +1,238 @@
+---
+import {
+  ArrowLeft, ArrowRight, Braces, ChartNoAxesCombined, Check, Cloud, CodeXml,
+  FileText, Laptop, Layers, Plus, ShoppingCart, Smartphone, Sparkles, Users,
+} from "lucide-astro";
+import Layout from "../layouts/Layout.astro";
+import { applicationTypes, developmentTools, type RoadmapInput } from "../lib/roadmap";
+
+const applications = {
+  web: ["Web Application", Laptop], saas: ["SaaS Application", Cloud],
+  commerce: ["E-commerce", ShoppingCart], ai: ["AI Application", Sparkles],
+  mobile: ["Mobile Application", Smartphone], internal: ["Internal Tool", Layers],
+  community: ["Community / Social", Users], data: ["Data-driven Application", ChartNoAxesCombined],
+  other: ["Other / Custom", Plus],
+} satisfies Record<RoadmapInput["application"], readonly [string, typeof Laptop]>;
+const tools = {
+  lovable: "Lovable", bolt: "Bolt", codex: "Codex", cursor: "Cursor", v0: "v0",
+  replit: "Replit", "claude-code": "Claude Code", antigravity: "Antigravity",
+  manual: "Manual development", other: "Other",
+} satisfies Record<RoadmapInput["tool"], string>;
+const groups = [
+  { name: "application", title: "What are you building?", description: "Choose the application type that best matches your project.",
+    options: applicationTypes.map((id) => ({ id, label: applications[id][0], Icon: applications[id][1] })) },
+  { name: "tool", title: "What development tool did you build it with?", description: "Select your primary tool or platform. Your framework and runtime are separate selections.",
+    options: developmentTools.map((id) => ({ id, label: tools[id], Icon: id === "other" ? Plus : id === "manual" ? Braces : CodeXml })) },
+] as const;
+const steps = [
+  ["Application Type", "What are you building?"],
+  ["Development Tool", "What did you build it with?"],
+  ["Technical Environment", "Framework, runtime and backend"],
+  ["Backend Requirements", "What capabilities do you need?"],
+  ["Your Backend Path", "Personalized plan and guidance"],
+] as const;
+---
+
+<Layout title="Build Your Backend Path">
+  <div class="roadmap" data-roadmap data-step="1">
+    <header class="intro">
+      <p class="kicker">Interactive roadmap builder</p>
+      <h1>Build Your Backend Path</h1>
+      <p>Get a personalized backend implementation roadmap based on your project, stack and requirements.</p>
+    </header>
+    <div class="workspace">
+      <aside class="steps" data-side hidden>
+        <nav aria-label="Roadmap steps">
+          <ol>
+            {steps.map(([title, description], i) => (
+              <li>
+                <button type="button" data-goto={i + 1} disabled={i > 1}>
+                  <span class="step-number" aria-hidden="true">
+                    <span>{i + 1}</span><Check size={17} />
+                  </span>
+                  <span><strong>{title}</strong><small data-application-caption={i === 0 ? "" : undefined}>{description}</small></span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+      <div class="selection">
+        <div class="progress">
+          <span id="roadmap-progress-label">Step 1 of 5</span>
+          <div class="progress-track" aria-hidden="true">
+            {steps.map((_, i) => <span data-filled={i === 0 ? "" : undefined}></span>)}
+          </div>
+        </div>
+        {groups.map(({ name, title, description, options }, index) => (
+          <section data-panel={index + 1} aria-labelledby={`roadmap-${name}`} hidden={index !== 0}>
+            <h2 id={`roadmap-${name}`} tabindex="-1">{title}</h2>
+            <p class="description">{description}</p>
+            <fieldset class="card-grid" aria-labelledby={`roadmap-${name}`}>
+              {options.map(({ id, label, Icon }) => (
+                <label class="option">
+                  <input type="radio" name={name} value={id} data-label={label} />
+                  <Icon class="option-icon" size={27} aria-hidden="true" />
+                  <span>{label}</span>
+                  <Check class="selected-icon" size={20} aria-hidden="true" />
+                </label>
+              ))}
+            </fieldset>
+          </section>
+        ))}
+        <div class="controls">
+          <a class="back" href="/" data-home><ArrowLeft size={17} /> Back</a>
+          <button class="back" type="button" data-back hidden><ArrowLeft size={17} /> Back</button>
+          <div class="continue">
+            <button class="btn primary" type="button" data-continue disabled>Continue <ArrowRight size={17} /></button>
+            <small data-checkpoint hidden>The Technical Environment step is not available yet.</small>
+          </div>
+        </div>
+      </div>
+      <aside class="summary" data-side hidden>
+        <details open>
+          <summary><FileText size={24} aria-hidden="true" /> Your Project Summary</summary>
+          <p>Current selections for your roadmap.</p>
+          <dl aria-live="polite">
+            <div><dt><Laptop size={18} aria-hidden="true" /> Application Type</dt><dd data-summary="application">Not selected</dd></div>
+            <div><dt><CodeXml size={18} aria-hidden="true" /> Development Tool</dt><dd data-summary="tool">Not selected</dd></div>
+            <div><dt><Layers size={18} aria-hidden="true" /> Technical Environment</dt><dd>Not selected</dd></div>
+            <div><dt><Braces size={18} aria-hidden="true" /> Backend Requirements</dt><dd>Not selected</dd></div>
+          </dl>
+        </details>
+      </aside>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-roadmap]")!;
+  const advance = root.querySelector<HTMLButtonElement>("[data-continue]")!;
+  const back = root.querySelector<HTMLButtonElement>("[data-back]")!;
+  const home = root.querySelector<HTMLElement>("[data-home]")!;
+  const summary = root.querySelector<HTMLDetailsElement>(".summary details")!;
+  const desktop = matchMedia("(min-width: 1001px)");
+  const syncSummary = () => { summary.open = desktop.matches; };
+  desktop.addEventListener("change", syncSummary);
+  syncSummary();
+
+  let step = 1;
+  let glide: Animation | undefined;
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  motion.addEventListener("change", () => { if (!motion.matches) glide?.cancel(); });
+  function update() {
+    const application = root.querySelector<HTMLInputElement>('input[name="application"]:checked');
+    const tool = root.querySelector<HTMLInputElement>('input[name="tool"]:checked');
+    root.querySelector("[data-summary=application]")!.textContent = application?.dataset.label ?? "Not selected";
+    root.querySelector("[data-summary=tool]")!.textContent = tool?.dataset.label ?? "Not selected";
+    root.querySelector("[data-application-caption]")!.textContent = application?.dataset.label ?? "What are you building?";
+    advance.disabled = step > 1 || !application;
+  }
+  function show(next: number) {
+    if (next === step || (next !== 1 && next !== 2)) return;
+    glide?.cancel();
+    step = next;
+    root.dataset.step = String(step);
+    root.querySelector("#roadmap-progress-label")!.textContent = `Step ${step} of 5`;
+    root.querySelectorAll(".progress-track span").forEach((segment, index) =>
+      segment.toggleAttribute("data-filled", index < step));
+    root.querySelectorAll<HTMLElement>("[data-panel]").forEach((panel) => {
+      panel.hidden = Number(panel.dataset.panel) !== step;
+    });
+    root.querySelectorAll<HTMLElement>("[data-side], [data-home], [data-back], [data-checkpoint]").forEach((element) => {
+      element.hidden = element === home ? step !== 1 : step === 1;
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-goto]").forEach((button) => {
+      if (Number(button.dataset.goto) === step) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    update();
+    const panel = root.querySelector<HTMLElement>(`[data-panel="${step}"]`);
+    panel?.querySelector("h2")?.focus();
+    glide = motion.matches ? panel?.animate(
+      [{ opacity: 0, transform: "translateY(9px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    ) : undefined;
+  }
+  root.addEventListener("change", update);
+  advance.addEventListener("click", () => { if (step === 1 && !advance.disabled) show(2); });
+  back.addEventListener("click", () => show(1));
+  root.querySelector<HTMLButtonElement>('[data-goto="1"]')!.addEventListener("click", () => show(1));
+  update();
+</script>
+
+<style>
+  .roadmap { --selected: color-mix(in srgb, var(--accent) 13%, var(--bg)); }
+  [hidden] { display: none !important; }
+  .intro { padding: 28px 4%; border-bottom: 1px solid var(--border); }
+  [data-step="1"] .intro { max-width: 1240px; margin-inline: auto; border: 0; padding-top: 58px; }
+  .kicker { color: var(--accent); text-transform: uppercase; font-weight: 600; letter-spacing: .17em; font-size: 13px; }
+  h1 { font-size: clamp(36px, 3.5vw, 56px); margin-block: 4px; }
+  h2 { font-size: clamp(29px, 3.1vw, 47px); }
+  .intro p:last-child, .description, .summary p, small { color: var(--dim); }
+  .workspace { display: grid; grid-template-columns: minmax(0, 23fr) minmax(0, 52fr) minmax(0, 25fr); max-width: 1740px; margin: auto; }
+  [data-step="1"] .workspace { display: block; max-width: 1240px; padding-inline: 4%; }
+  .selection { min-width: 0; padding: 29px clamp(16px, 2vw, 34px) 54px; }
+  [data-step="1"] .selection { padding-inline: 0; }
+  .progress { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
+  #roadmap-progress-label { white-space: nowrap; }
+  .progress-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(5px, 1vw, 18px); flex: 1; }
+  .progress-track span { height: 7px; border-radius: 5px; background: var(--border); }
+  .progress-track [data-filled] { background: var(--accent); }
+  .description { margin: 6px 0 26px; }
+  .card-grid { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; border: 0; margin: 0; padding: 0; }
+  .option {
+    position: relative; min-width: 0; min-height: clamp(66px, 6.1vw, 100px); display: flex;
+    align-items: center; gap: clamp(8px, 1.6vw, 28px); padding: 12px clamp(10px, 2vw, 32px);
+    border: 1px solid var(--control); border-radius: 8px; background: var(--bg); cursor: pointer;
+    color: var(--text); font-size: clamp(15px, 1.25vw, 19px); font-weight: 600;
+  }
+  .option:hover, .option:has(input:checked) { border-color: var(--accent); background: var(--selected); }
+  .option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .option input { position: absolute; inset-inline-start: 5px; opacity: 0; width: 1px; height: 1px; }
+  .option-icon { color: var(--accent); flex-shrink: 0; }
+  .selected-icon { visibility: hidden; position: absolute; inset: 8px 8px auto auto; color: var(--on-accent); background: var(--accent); border-radius: 50%; padding: 3px; }
+  input:checked ~ .selected-icon { visibility: visible; }
+  .controls { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-top: 1px solid var(--border); margin-top: clamp(34px, 6vw, 90px); padding-top: 19px; }
+  .back { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+  .continue { display: grid; justify-items: end; text-align: end; gap: 6px; }
+  .continue button { min-height: 44px; }
+  .continue button:disabled { opacity: .65; cursor: not-allowed; }
+  .steps { border-inline-end: 1px solid var(--border); padding: 24px 14px; }
+  .steps ol { position: relative; }
+  .steps ol::before { content: ""; position: absolute; inset: 26px auto 34px 29px; width: 1px; background: var(--border); }
+  .steps button { position: relative; text-align: start; width: 100%; padding: 12px; display: flex; align-items: center; gap: 15px; border: 1px solid transparent; border-radius: 8px; }
+  .steps button[aria-current] { border-color: var(--accent); background: var(--selected); color: var(--text); }
+  .steps small { display: block; }
+  .step-number { width: 34px; height: 34px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--control); background: var(--bg); }
+  .step-number :global(svg) { display: none; }
+  [aria-current] .step-number { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  [data-step="2"] [data-goto="1"] .step-number span { display: none; }
+  [data-step="2"] [data-goto="1"] .step-number :global(svg) { display: block; color: var(--accent); }
+  .summary { border-inline-start: 1px solid var(--border); padding: 24px 15px; }
+  .summary details { padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .summary summary { min-height: 36px; cursor: pointer; font-size: 18px; font-weight: 600; }
+  .summary summary :global(svg) { display: inline-block; vertical-align: middle; margin-inline: 4px; }
+  @media (min-width: 1001px) {
+    .summary summary { list-style: none; }
+    .summary summary::-webkit-details-marker { display: none; }
+  }
+  dt :global(svg), .summary summary :global(svg) { color: var(--accent); flex-shrink: 0; }
+  dl > div { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; padding-block: 13px; align-items: center; }
+  dl > div + div { border-top: 1px solid var(--border); }
+  dt { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+  dd { text-align: end; color: var(--dim); font-size: 13px; }
+  @media (max-width: 1000px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .steps { display: none; }
+    .summary { border: 0; padding-top: 0; padding-bottom: 24px; }
+    [data-step="1"] .intro { padding-top: 34px; }
+  }
+  @media (max-width: 520px) {
+    .card-grid { grid-template-columns: 1fr; gap: 9px; }
+    .option { min-height: 52px; padding-inline: 14px; }
+    .selection { padding-bottom: 28px; }
+    .progress { gap: 9px; font-size: 14px; }
+    .continue small { max-width: 180px; }
+  }
+</style>

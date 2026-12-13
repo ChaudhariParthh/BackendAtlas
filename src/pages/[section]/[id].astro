@@ -7,14 +7,29 @@ import ArticleToc from "../../components/ArticleToc.astro";
 import NextSteps from "../../components/NextSteps.astro";
 import { articleRoute, catalog, validateArticleRoutes } from "../../lib/catalog";
 import { articleNextSteps } from "../../lib/next-steps";
+import { roadmapReferences, validateRoadmapRegistry } from "../../lib/roadmap";
 import { render } from "astro:content";
 export async function getStaticPaths() {
-  const { articles } = await catalog();
+  const { articles, tech } = await catalog();
   const root = "content/articles";
   const sourcePaths = readdirSync(root, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.(md|mdx)$/i.test(entry.name))
     .map((entry) => relative(root, join(entry.parentPath, entry.name)));
   validateArticleRoutes(articles, sourcePaths);
+  const references = roadmapReferences();
+  const referencedIds = new Set(references.map(({ articleId }) => articleId));
+  const anchoredIds = new Set(references.filter(({ fragment }) => fragment).map(({ articleId }) => articleId));
+  const roadmapArticles = await Promise.all(articles.filter(({ id }) => referencedIds.has(id)).map(async (article) => {
+    const headings = anchoredIds.has(article.id) ? (await render(article)).headings : [];
+    return [article.id, {
+      technologyIds: article.data.tech,
+      fragments: new Set(headings.map(({ slug }) => slug)),
+    }] as const;
+  }));
+  validateRoadmapRegistry({
+    technologies: new Map(tech.map(({ id, data }) => [id, { runtimeVerified: data.runtime?.status === "verified" }])),
+    articles: new Map(roadmapArticles),
+  });
   return articles.map((a) => ({
     params: articleRoute(a).params,
     props: { a },
