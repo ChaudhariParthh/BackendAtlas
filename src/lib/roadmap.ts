@@ -22,7 +22,13 @@ type NamedChoice<T extends string> = {
 export interface RoadmapInput {
   application: typeof applicationTypes[number];
   tool: typeof developmentTools[number];
+  customRequirement?: string;
   environment: {
+    language?: string;
+    database?: NamedChoice<"none" | "sqlite" | "postgresql" | "mysql" | "mongodb">;
+    integrationNames?: string;
+    hosting?: string;
+    constraints?: string;
     frontend: NamedChoice<"browser" | "nextjs" | "react" | "vue" | "astro" | "svelte" | "none">;
     // The intended backend runtime, even when the frontend uses a different runtime.
     runtime: NamedChoice<"python" | "node" | "bun" | "deno"> & { version?: string };
@@ -84,12 +90,41 @@ const conceptResources: Partial<Record<Capability, string>> = {
   "background-jobs": "fundamentals/queues",
   caching: "fundamentals/caching",
   deployment: "fundamentals/deployment",
+  realtime: "stacks/live",
+  ai: "stacks/ai",
+  notifications: "fundamentals/queues",
+  email: "fundamentals/queues",
+};
+
+export const supportingArticles = {
+  environment: { articleId: "fundamentals/environment" },
+  security: { articleId: "fundamentals/security" },
+  webhook: { articleId: "fundamentals/webhooks" },
+  deploy: { articleId: "fundamentals/deployment" },
+  sqlite: { articleId: "guides/python-sqlite", fragment: "verify-the-result" },
+  postgresql: { articleId: "guides/postgres-connection", fragment: "verify-a-transaction" },
+} satisfies Record<string, ArticleReference>;
+
+const dependencies: Partial<Record<Capability, Capability[]>> = {
+  authorization: ["authentication"],
+  api: ["database", "authentication", "authorization"],
+  payments: ["api", "database", "authorization"],
+  realtime: ["api", "authorization"],
+  ai: ["api", "authorization"],
+  "file-storage": ["api", "authorization"],
+  email: ["background-jobs"],
+  notifications: ["background-jobs", "email"],
+  "background-jobs": ["database"],
+  caching: ["database", "authorization"],
+  search: ["database", "authorization"],
+  other: ["api", "database"],
 };
 
 export function roadmapReferences(registry = recipes): ArticleReference[] {
   return [
     ...registry.flatMap((recipe) => [recipe.scope, ...recipe.steps.flatMap((step) => step.resources)]),
     ...Object.values(conceptResources).map((articleId) => ({ articleId })),
+    ...Object.values(supportingArticles),
   ];
 }
 
@@ -129,6 +164,9 @@ interface RoadmapCatalog {
 }
 
 export function validateRoadmapRegistry(catalog: RoadmapCatalog, registry = recipes) {
+  orderRoadmapSteps(capabilities.map(id => ({
+    id, title: id, prerequisites: dependencies[id] ?? [], evidence: planning, resources: [],
+  })));
   if (new Set(registry.map(({ id }) => id)).size !== registry.length) throw new Error("Duplicate roadmap recipe ID");
   for (const recipe of registry) {
     orderRoadmapSteps(recipe.steps);
@@ -168,9 +206,11 @@ export function selectRoadmap(input: RoadmapInput) {
   if (input.application !== "web" && input.application !== "internal")
     reasons.push("The notes blueprint covers a small browser application on one host.");
   if (env.backend.kind !== "none" || env.integrations !== "none" ||
+      (env.database && env.database.kind !== "none") || env.constraints ||
       capabilities.some((id) => input.requirements[id] === "existing"))
     reasons.push("Confirm and preserve existing or unknown backend integrations before choosing a new stack.");
-  if (env.frontend.kind !== "browser" || env.browserOrigin !== "same-origin")
+  if (env.frontend.kind !== "browser" || env.browserOrigin !== "same-origin" ||
+      (env.language && env.language !== "javascript"))
     reasons.push("The tested browser example requires a plain browser frontend served from the API origin.");
   if (env.runtime.kind !== recipe.runtime.kind || !version)
     reasons.push("Confirm the Python backend runtime and its full version.");
@@ -189,16 +229,17 @@ export function selectRoadmap(input: RoadmapInput) {
   if (reasons.length) {
     const steps: RoadmapStep[] = [{
       id: "confirm-environment", title: "Confirm the environment and preserve existing integrations",
-      prerequisites: [], evidence: planning, resources: [],
+      prerequisites: [], evidence: planning, resources: [supportingArticles.environment],
     }];
     for (const id of capabilities) {
       const requirement = input.requirements[id];
       if (!requirement) continue;
       const articleId = conceptResources[id];
+      const before = id === "deployment" ? capabilities.filter(key => key !== id) : dependencies[id] ?? [];
       steps.push({
         id: `capability-${id}`,
         title: requirement === "existing" ? `Verify the existing ${id} capability` : `Plan and verify ${id}`,
-        prerequisites: ["confirm-environment"], evidence: planning,
+        prerequisites: ["confirm-environment", ...before.filter(key => input.requirements[key]).map(key => "capability-" + key)], evidence: planning,
         resources: articleId ? [{ articleId }] : [],
       });
     }

@@ -1,0 +1,87 @@
+---
+import { articleRoute, catalog } from "../lib/catalog";
+import { roadmapReferences } from "../lib/roadmap";
+import { ChevronDown, Check, ArrowLeft, Copy } from "lucide-astro";
+const { articles } = await catalog();
+const ids = new Set(roadmapReferences().map(ref => ref.articleId));
+const links = articles.filter(a => ids.has(a.id)).map(a => [a.id, { title: a.data.title, href: articleRoute(a).href }]);
+const tabs = ["Roadmap", "AI Handoff Prompts", "Verification", "Resources"];
+---
+<section data-panel="5" hidden class="results" data-links={JSON.stringify(Object.fromEntries(links))} aria-labelledby="path-title">
+  <div class="top">
+    <div><p class="kicker">Your backend path</p><h2 id="path-title" tabindex="-1">Implementation Roadmap</h2></div>
+    <div class="meter"><span aria-live="polite" data-count></span><progress aria-label="User-confirmed progress" value="0"></progress></div>
+  </div>
+  <p data-scope></p>
+  <ul data-roadmap-issues hidden aria-label="Project decisions to confirm"></ul>
+  <div class="enrichment">
+    <button type="button" data-enrich>Enrich with AI</button>
+    <small data-ai-status role="status">One free-model request shares predefined selections and Atlas excerpts. Free text stays local. General web research is unavailable.</small>
+  </div>
+  <div data-ai-overview hidden></div>
+  <div role="tablist" aria-label="Roadmap views">
+    {tabs.map((tab,i) => <button type="button" role="tab" id={`view-${i}`} aria-controls="path-content" aria-selected={i === 0 ? "true" : "false"} tabindex={i ? -1 : 0}>{tab}</button>)}
+  </div>
+  <div role="tabpanel" id="path-content" aria-labelledby="view-0" tabindex="0"></div>
+  <template>
+    <details>
+      <summary><span class="number"></span><span><strong></strong><small></small></span><span class="badge"></span><ChevronDown size={17}/></summary>
+      <div class="body"></div>
+    </details>
+    <button type="button" class="copy"><Copy size={15}/> Copy prompt</button>
+  </template>
+  <div class="roadmap-actions">
+    <button type="button" data-modify><ArrowLeft size={16}/> Modify Selections</button>
+    <button type="button" data-complete-next class="btn primary">Mark as Complete <Check size={16}/></button>
+  </div>
+  <small>This tab keeps your selections and confirmations while you navigate. Run the checks in your own environment.</small>
+</section>
+<style>
+  .results { min-width: 0; overflow-wrap: anywhere; }
+  .results[hidden] { display: none; }
+  .top, .roadmap-actions, button { display: flex; align-items: center; gap: 10px; }
+  .top, .roadmap-actions { justify-content: space-between; flex-wrap: wrap; }
+  .kicker { color: var(--accent); text-transform: uppercase; letter-spacing: .16em; font-size: 13px; }
+  h2 { font-size: clamp(32px, 3vw, 46px); }
+  .meter { font-size: 14px; min-width: 155px; }
+  progress { display: block; width: 100%; accent-color: var(--accent); height: 10px; }
+  [data-scope], small { color: var(--dim); display: block; margin-top: 6px; font-family: inherit; }
+  [data-roadmap-issues] { margin: 8px 0 0; padding-inline-start: 20px; color: var(--dim); list-style: disc; }
+  [role=tablist] { display: flex; overflow-x: auto; margin: 16px 0 24px; border-bottom: 1px solid var(--border); }
+  button { min-height: 44px; }
+  .enrichment { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+  .enrichment small { flex: 1 1 180px; margin: 0; }
+  [data-enrich] { border: 1px solid var(--control); border-radius: 5px; padding: 8px 12px; color: var(--accent); }
+  [data-ai-overview] { margin-top: 16px; border-inline-start: 2px solid var(--accent); padding-left: 12px; }
+  [data-ai-overview] :global(p) { margin-block: 8px; }
+  [role=tab] { flex: none; padding: 10px 14px; border-bottom: 3px solid transparent; }
+  [role=tab]:focus-visible { outline-offset: -3px; }
+  [aria-selected=true] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+  details { position: relative; margin: 0 0 14px 52px; border-radius: 8px; border: 1px solid var(--control); background: var(--surface); padding: 0; }
+  details:not(:last-child)::before { content: ""; position: absolute; width: 1px; background: var(--control); left: -35px; top: 34px; bottom: -50px; }
+  summary { list-style: none; display: grid; grid-template-columns: 1fr auto auto; padding: 15px; align-items: center; gap: 12px; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary small { font-weight: 400; margin-top: 3px; font-size: 14px; }
+  details[open] summary :global(svg) { transform: rotate(180deg); }
+  .number { position: absolute; left: -52px; top: 19px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--control); background: var(--bg); border-radius: 50%; }
+  [data-current] .number, [data-done] .number { background: var(--accent); color: var(--on-accent); }
+  .badge { font-size: 13px; font-weight: 500; border: 1px solid var(--control); color: var(--accent); border-radius: 5px; padding: 3px 7px; }
+  .body { padding: 0 16px 16px; }
+  .body :global(p), .body :global(a), .body :global(button), .results :global(pre) { margin-top: 12px; }
+  .results :global(a) { display: block; color: var(--accent); text-decoration: underline; padding-block: 6px; }
+  .results :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: var(--bg); }
+  .results :global(button:disabled) { color: var(--dim); cursor: not-allowed; }
+  .body :global(button), .copy, [data-modify] { border: 1px solid var(--control); border-radius: 5px; padding: 8px 12px; }
+  .roadmap-actions { border-top: 1px solid var(--border); margin-top: 24px; padding: 18px 0 8px; }
+  @media(max-width: 550px) {
+    [role=tablist] { display: grid; grid-template-columns: 1fr 1fr; }
+    [role=tab] { padding: 6px; justify-content: center; font-size: 14px; }
+  }
+  @media(max-width: 1200px) {
+    summary { grid-template-columns: 1fr auto; padding: 12px; gap: 6px; }
+    .badge { grid-row: 2; width: fit-content; }
+    details { margin-left: 42px; }
+    .number { left: -43px; width: 30px; height: 30px; }
+    details:not(:last-child)::before { left: -28px; }
+  }
+</style>

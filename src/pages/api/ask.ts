@@ -1,11 +1,7 @@
 import type { APIRoute } from "astro";
-import { readFile } from "node:fs/promises";
+import { knowledgeIndex } from "../../assistant/knowledge-index";
 import { atlasEvidenceRules, conversationalStyle } from "../../assistant/conversation";
-import {
-  buildKnowledge,
-  retrieve,
-  type Source,
-} from "../../assistant/knowledge";
+import { retrieve } from "../../assistant/knowledge";
 import {
   events,
   providerFailure,
@@ -18,23 +14,6 @@ import {
 export const prerender = false;
 const recent = new Map<string, number[]>();
 let active = 0;
-let index: Promise<Source[]> | undefined;
-let refreshAt = 0;
-function knowledgeIndex() {
-  if (!index || (import.meta.env.DEV && Date.now() >= refreshAt)) {
-    refreshAt = Date.now() + 30_000;
-    const loading = import.meta.env.DEV
-      ? buildKnowledge()
-      : readFile("dist/client/atlas-knowledge.json", "utf8")
-          .then((text) => JSON.parse(text) as Source[])
-          .catch(buildKnowledge);
-    index = loading;
-    loading.catch(() => {
-      if (index === loading) index = undefined;
-    });
-  }
-  return index;
-}
 const outputLimit = "The model reached its output limit. Try a narrower question.";
 const emptyAnswer = "The model returned no answer text. Please retry.";
 const error = (status: number, message: string, retry?: string) =>

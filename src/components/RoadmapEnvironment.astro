@@ -1,0 +1,101 @@
+---
+import { fields } from "../lib/roadmap-input";
+import { capabilities, type Capability } from "../lib/roadmap";
+const labels = {
+  language: "Frontend language", runtime: "Backend runtime", backend: "Existing backend",
+  database: "Existing database", integrations: "Other integrations", deployment: "Hosting or deployment",
+  storage: "Storage available", browserOrigin: "Frontend and API origin",
+};
+const descriptions = {
+  api: ["APIs", "Connect clients to backend routes"], database: ["Database", "Store and query records"],
+  authentication: ["Authentication", "Sign in and manage sessions"], authorization: ["Authorization", "Control access to data and actions"],
+  payments: ["Payments", "Checkout and subscriptions"], realtime: ["Real-time", "Live updates and presence"],
+  ai: ["AI", "Integrate models and inference"], "file-storage": ["File storage", "Upload and retrieve files"],
+  email: ["Email", "Send transactional messages"], notifications: ["Notifications", "Push and in-app alerts"],
+  "background-jobs": ["Background jobs", "Queue or schedule work"], caching: ["Caching", "Reuse frequently read data"],
+  search: ["Search", "Find and rank records"], deployment: ["Deployment", "Host and operate services"],
+  other: ["Custom requirements", "Describe a different need"],
+} satisfies Record<Capability, [string, string]>;
+---
+<section data-panel="3" hidden aria-labelledby="environment-title">
+  <h2 id="environment-title" tabindex="-1">Technical Environment</h2>
+  <p>Choose your actual stack. Use “Not sure” for details you still need to confirm.</p>
+  <fieldset>
+    <legend>Frontend framework</legend>
+    <div class="roadmap-options">
+      {Object.entries(fields.frontend).map(([id, label]) => (
+        <label class="choice"><input type="radio" name="frontend" value={id} data-label={label} required />{label}</label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="fields">
+    <label data-when="frontend:other" hidden>Frontend name<input name="frontendName" maxlength="160" required /></label>
+    {(Object.keys(labels) as Array<keyof typeof labels>).map(key => (
+      <>
+        <label data-when={key === "language" || key === "browserOrigin" ? "frontend:!none" : undefined}>
+          {labels[key]}
+          <select name={key} required>
+            <option value="">Select…</option>
+            {Object.entries(fields[key]).map(([id, label]) => <option value={id}>{label}</option>)}
+          </select>
+        </label>
+        {"other" in fields[key] && <label data-when={key + ":other"} hidden>{labels[key]} name<input name={key + "Name"} maxlength="160" required /></label>}
+        {key === "runtime" && <label data-when="runtime:!unknown" hidden>Version (optional)
+          <input name="version" placeholder="e.g. 3.10.6" maxlength="14" pattern="[0-9]{1,4}([.][0-9]{1,4}){0,2}" title="Enter a numeric version such as 3.10.6" />
+        </label>}
+        {key === "integrations" && <label data-when="integrations:existing" hidden>Service names (optional)<input name="integrationNames" maxlength="160" /></label>}
+      </>
+    ))}
+  </div>
+  <label>Architecture or hosting constraints (optional)
+    <input name="constraints" maxlength="160" placeholder="e.g. Must run offline" />
+  </label>
+  <small>Use public technology names only. Leave out keys, credentials and private URLs.</small>
+</section>
+<section data-panel="4" hidden aria-labelledby="capability-title">
+  <h2 id="capability-title" tabindex="-1">What backend capabilities do you need?</h2>
+  <p>Select one or more. Mark what already works so it can be preserved.</p>
+  <div class="roadmap-options">
+    {capabilities.map(id => (
+      <div class="capability">
+        <label>
+          <input type="checkbox" name={"cap-" + id} data-label={descriptions[id][0]} />
+          <strong>{descriptions[id][0]}</strong>
+          <small>{descriptions[id][1]}</small>
+        </label>
+        <select data-when={"cap-" + id + ":on"} name={id + "Status"} aria-label={descriptions[id][0] + " status"} hidden>
+          <option value="new">New requirement</option>
+          <option value="existing">Already in place</option>
+        </select>
+      </div>
+    ))}
+  </div>
+  <label data-when="cap-other:on" hidden>Custom requirement (omit secrets)
+    <input name="customRequirement" maxlength="160" required />
+  </label>
+</section>
+<style>
+  section[hidden], [hidden] { display: none; }
+  h2 { font-size: clamp(29px, 3.1vw, 47px); }
+  p { margin: 6px 0 24px; color: var(--dim); }
+  fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+  legend, label { font-weight: 600; }
+  legend { margin-bottom: 10px; }
+  .roadmap-options, .fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .fields { grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: 20px; align-items: end; }
+  label { display: block; min-width: 0; }
+  .choice, .capability { border: 1px solid var(--control); border-radius: 8px; overflow-wrap: anywhere; }
+  .choice { display: flex; align-items: center; gap: 10px; padding: 14px; min-height: 58px; }
+  .choice:has(input:checked), .capability:has(input:checked) { background: var(--selected); border-color: var(--accent); }
+  .choice:focus-within, .capability:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .capability { display: flex; flex-direction: column; }
+  .capability label { padding: 14px; flex: 1; }
+  .capability input { display: block; margin: 0 0 10px auto; }
+  input[type=checkbox], input[type=radio] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
+  select, input:not([type]) { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 9px; background: var(--surface); border: 1px solid var(--control); color: var(--text); font-size: 16px; font-weight: 400; }
+  .capability select { width: calc(100% - 16px); margin: 0 8px 8px; font-size: 14px; }
+  small { display: block; color: var(--dim); font-family: inherit; font-size: 14px; font-weight: 400; margin-top: 5px; }
+  section > label { margin-top: 16px; }
+  @media (max-width: 1160px) { .roadmap-options { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 550px) { .fields, .roadmap-options { grid-template-columns: 1fr; } .capability input { float: right; margin-left: 6px; } }
+</style>

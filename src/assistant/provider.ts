@@ -66,6 +66,7 @@ export function requestCompletion(
   messages: { role: "system" | "user" | "assistant"; content: string }[],
   signal: AbortSignal,
   atlas = false,
+  roadmap?: { maxTokens: number; schema: object },
 ) {
   return fetch(connection.endpoint, {
     method: "POST",
@@ -74,13 +75,19 @@ export function requestCompletion(
     headers: {
       Authorization: "Bearer " + connection.key,
       "Content-Type": "application/json",
-      Accept: "text/event-stream",
+      Accept: roadmap ? "application/json" : "text/event-stream",
     },
     body: JSON.stringify({
       model: connection.model,
-      stream: true,
-      max_tokens: atlas ? 1400 : 800,
+      stream: !roadmap,
+      max_tokens: roadmap?.maxTokens ?? (atlas ? 1400 : 800),
       ...(atlas && { reasoning: { effort: "low" } }),
+      ...(roadmap && {
+        reasoning: { enabled: false },
+        response_format: { type: "json_schema", json_schema: {
+          name: "roadmap_advice", strict: true, schema: roadmap.schema,
+        } },
+      }),
       messages,
     }),
   });

@@ -82,6 +82,7 @@ export function retrieve(
   page: string,
   previous: string,
   previousAnswer = "",
+  allowedRoutes?: ReadonlySet<string>,
 ) {
   if (!sources.length) return [];
   const query = new Set(words(question));
@@ -127,6 +128,7 @@ export function retrieve(
   const count = (terms: Set<string>, target: Set<string>) =>
     [...terms].filter((term) => target.has(term)).length;
   const ranked = index.entries
+    .filter(({ source }) => !allowedRoutes || allowedRoutes.has(source.url.split("#")[0]))
     .map(({ source, names, headings, body, relations }) => {
       const named = count(query, names);
       const profile = source.url.startsWith("/technologies/") && named > 0;

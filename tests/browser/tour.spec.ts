@@ -40,6 +40,11 @@ test("Extended opens directly and visits each live target", async ({
   });
   const errors: string[] = [];
   let assistantPosts = 0;
+  let roadmapRequests = 0;
+  await page.route("**/api/roadmap", route => {
+    roadmapRequests++;
+    return route.abort();
+  });
   await page.route("**/api/ask", (route) => {
     if (route.request().method() === "POST") {
       assistantPosts++;
@@ -54,7 +59,7 @@ test("Extended opens directly and visits each live target", async ({
   await action(page, "start").click();
   const steps = extendedChapters.flatMap((chapter) => chapter.steps);
   expect(extendedChapters).toHaveLength(7);
-  expect(steps).toHaveLength(33);
+  expect(steps).toHaveLength(39);
   const homeIds = [
     "hero",
     "quick-launch",
@@ -69,7 +74,7 @@ test("Extended opens directly and visits each live target", async ({
   for (const [index, step] of steps.entries()) {
     const i = index + 1;
     await expect(page.locator(".tour-meta")).toHaveText(
-      "Extended Tour · " + i + " of 33",
+      "Extended Tour · " + i + " of 39",
     );
     await expect(tour(page)).toHaveAttribute("data-step-id", step.id);
     if (i <= 8) await expect(page).toHaveURL(/\/$/);
@@ -88,6 +93,15 @@ test("Extended opens directly and visits each live target", async ({
         await expect(page.locator("[data-roadmap] input:checked")).toHaveCount(
           0,
         );
+      const sample = page.locator('[data-tour-preview="roadmap"]');
+      if (step.demo === "roadmap-results")
+        await expect(sample.locator(".results details[open]").first()).toContainText("Prerequisites");
+      if (step.demo === "roadmap-prompts")
+        await expect(sample.locator(".results pre").first()).toContainText("Coding handoff for Cursor");
+      if (step.demo === "roadmap-verification")
+        await expect(sample.locator(".results details[open]").first()).toContainText("Troubleshoot");
+      if (step.demo === "roadmap-enrichment")
+        await expect(sample.locator("[data-ai-status]")).toContainText("No request in this preview.");
       if (step.demo === "ask-web")
         await expect(page.locator(".tour-ask-preview")).toContainText(
           "Live web research is unavailable.",
@@ -102,10 +116,11 @@ test("Extended opens directly and visits each live target", async ({
     await action(page, "next").click();
   }
   expect(assistantPosts).toBe(0);
+  expect(roadmapRequests).toBe(0);
   await expect(page.locator("[data-tour-preview]")).toHaveCount(0);
   await expect(tour(page).getByRole("heading")).toHaveText("You're all set!");
   await action(page, "restart").click();
-  await expect(page.locator(".tour-meta")).toContainText("1 of 33");
+  await expect(page.locator(".tour-meta")).toContainText("1 of 39");
   const navigator = page.locator(".tour-index");
   const summary = navigator.locator(":scope > summary");
   await summary.focus();
@@ -169,7 +184,7 @@ test("manual tours survive restricted storage and restore page interaction", asy
   await page.goto("/guides/");
   await page.locator("footer [data-quick-tour]").click();
   await action(page, "extended").click();
-  await expect(page.locator(".tour-meta")).toContainText("1 of 33");
+  await expect(page.locator(".tour-meta")).toContainText("1 of 39");
   await page.locator(".tour-index > summary").click();
   await page
     .locator(".tour-chapters summary")
@@ -180,7 +195,7 @@ test("manual tours survive restricted storage and restore page interaction", asy
       name: "Start chapter: Technology discovery and comparison",
     })
     .click();
-  await expect(page.locator(".tour-meta")).toContainText("9 of 33");
+  await expect(page.locator(".tour-meta")).toContainText("9 of 39");
   await expect(page).not.toHaveURL(/atlas-walk/);
   await page.keyboard.press("Escape");
   await expect(tour(page)).not.toBeVisible();
@@ -199,7 +214,7 @@ test("browser Back and Forward exit a cross-page walk safely", async ({
     .filter({ hasText: "Technology discovery" })
     .click();
   await page.locator("[data-jump='sql-category']").click();
-  await expect(page.locator(".tour-meta")).toContainText("12 of 33");
+  await expect(page.locator(".tour-meta")).toContainText("12 of 39");
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expect(tour(page)).not.toBeVisible();

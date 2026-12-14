@@ -6,7 +6,9 @@ export interface Step {
   target: string;
   route?: string;
   tab?: string;
-  demo?: "roadmap-application" | "roadmap-tool" | "ask-atlas" | "ask-web";
+  demo?: "roadmap-application" | "roadmap-tool" | "roadmap-environment" |
+    "roadmap-capabilities" | "roadmap-results" | "roadmap-prompts" |
+    "roadmap-verification" | "roadmap-enrichment" | "ask-atlas" | "ask-web";
 }
 type Chapter = { id: string; title: string; steps: Step[] };
 
@@ -293,12 +295,22 @@ export const extendedChapters: Chapter[] = [
         ...step(
           "roadmap-tool",
           "Choose a development tool",
-          "The project summary can show the application type you chose. The tool does not determine your framework. Later wizard steps are still in development.",
+          "The selected tool shapes the coding handoff. You enter your actual framework and runtime in the next step.",
           "roadmap-tool",
           "/roadmap/",
         ),
         demo: "roadmap-tool",
       },
+      ...([
+        ["roadmap-environment", "Describe the actual environment", "Use the framework, runtime, hosting and storage your project uses. Keep unknown details explicit."],
+        ["roadmap-capabilities", "Separate existing services from new work", "Select the capabilities you need and mark any that already exist so the plan preserves them."],
+        ["roadmap-results", "Review the implementation plan", "Open steps to see prerequisites, implementation guidance and evidence. Completion records your confirmation."],
+        ["roadmap-prompts", "Hand off one step at a time", "Review and copy a prompt for the tool you selected. Keep private details out of the handoff."],
+        ["roadmap-verification", "Verify each step", "Check expected results, diagnosis guidance and source links before confirming completion."],
+        ["roadmap-enrichment", "Review optional AI enrichment", "You can request supplemental guidance when the free provider is available. This preview makes no requests."],
+      ] as const).map(([id, title, description]) => ({
+        ...step(id, title, description, id, "/roadmap/"), demo: id,
+      })),
     ],
   },
   {

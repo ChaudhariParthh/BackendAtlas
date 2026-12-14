@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { buildRoadmap, retainProgress } from "../../src/lib/roadmap-guidance";
+import { applicationTypes, capabilities } from "../../src/lib/roadmap";
 import {
   orderRoadmapSteps, recipes, roadmapReferences, selectRoadmap, validateRoadmapRegistry,
   type RoadmapInput,
@@ -14,6 +16,43 @@ const input: RoadmapInput = {
   },
   requirements: { api: "new", database: "new" },
 };
+
+test.each(applicationTypes)("orders all capabilities for %s with explicitly scoped guidance", application => {
+  const plan = buildRoadmap({ ...input, application,
+    requirements: Object.fromEntries(capabilities.map(id => [id, "new"])), customRequirement: "Offline sync" });
+  const ids = plan.steps.map(s => s.id);
+  expect(plan.kind).toBe("planning");
+  expect(ids).toHaveLength(capabilities.length + 3);
+  expect(ids.indexOf("capability-authentication")).toBeLessThan(ids.indexOf("capability-authorization"));
+  expect(ids.indexOf("capability-api")).toBeLessThan(ids.indexOf("capability-payments"));
+  expect(ids.indexOf("verify")).toBeLessThan(ids.indexOf("capability-deployment"));
+  plan.steps.forEach((step, i) => {
+    expect(step.prerequisites.every(key => ids.slice(0, i).includes(key))).toBe(true);
+    expect(step.evidence).toBe("planning");
+    expect(step.prompt).toContain(step.verify);
+    expect(step.manual && step.diagnose).toBeTruthy();
+  });
+});
+
+test("preserves unrelated confirmations and clears changed work and dependents", () => {
+  const project: RoadmapInput = { ...input, requirements: { api: "new", database: "existing", email: "new" },
+    environment: { ...input.environment, database: { kind: "postgresql" } } };
+  const first = buildRoadmap(project);
+  const completed = new Map(first.steps.map(s => [s.id, s.signature]));
+  expect(retainProgress(buildRoadmap({ ...project, tool: "manual" }), completed)).toEqual(completed);
+  const changed = buildRoadmap({ ...project, requirements: { ...project.requirements, email: "existing" } });
+  expect([...retainProgress(changed, completed).keys()]).toEqual(["confirm-environment", "capability-database", "capability-api"]);
+  completed.delete("capability-database");
+  expect([...retainProgress(first, completed).keys()]).toEqual(["confirm-environment", "capability-email"]);
+});
+
+test("flags runtime conflicts and storage risks without replacing services", () => {
+  const plan = buildRoadmap({ ...input, environment: { ...input.environment, backend: { kind: "fastify" },
+    database: { kind: "sqlite" }, storage: "ephemeral" } });
+  expect(plan.issues.join(" ")).toMatch(/runtime differs/);
+  expect(plan.issues.join(" ")).toMatch(/persistence/);
+  expect(plan.steps.find(s => s.id === "capability-database")?.guidance).toContain("Preserve SQLite");
+});
 
 test("selects one recipe independently of development tool and requirement order", () => {
   const result = selectRoadmap(input);
