@@ -10,12 +10,13 @@ export function roadmapTask(input: RoadmapInput, index: Source[]) {
     const routes = step.resources.map(ref => "/" + ref.articleId + "/");
     const backend = plan.kind === "recipe" ? "flask" : e.backend.kind;
     const database = plan.kind === "recipe" ? "sqlite" : e.database?.kind;
-    if (["setup", "api", "capability-api", "confirm-environment"].includes(step.id))
+    if (["flask", "express", "fastify"].includes(backend) && ["setup", "api", "capability-api", "confirm-environment"].includes(step.id))
       routes.push("/technologies/" + backend + "/");
-    if (["storage", "capability-database"].includes(step.id) && database)
+    if (database && ["sqlite", "postgresql"].includes(database) && ["storage", "capability-database"].includes(step.id))
       routes.push("/technologies/" + database + "/");
-    const query = [step.title, step.purpose, step.id === "capability-api" ? e.backend.kind : "",
-      step.id === "capability-database" ? e.database?.kind : ""].join(" ");
+    const query = [step.title, step.purpose,
+      step.id === "capability-api" && !["none", "unknown", "other", "existing"].includes(e.backend.kind) ? e.backend.kind : "",
+      step.id === "capability-database" && e.database && !["none", "unknown", "other"].includes(e.database.kind) ? e.database.kind : ""].join(" ");
     const matches = retrieve(index, query, routes[0] ?? "", "", "", new Set(routes))
       .filter(source => source.kind !== "official");
     const evidence = matches.slice(0, 2).map((source, i) => ({

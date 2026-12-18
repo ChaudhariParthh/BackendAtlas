@@ -1,6 +1,12 @@
 ---
-import { fields } from "../lib/roadmap-input";
+import { environmentDefaults, fields } from "../lib/roadmap-input";
 import { capabilities, type Capability } from "../lib/roadmap";
+// Devicon artwork follows the same license as the existing technology assets.
+// https://github.com/devicons/devicon/tree/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons
+const brands = new Set(["browser", "nextjs", "react", "vue", "astro", "svelte", "javascript", "typescript",
+  "dart", "swift", "kotlin", "python", "node", "bun", "deno", "mysql", "mongodb"]);
+const existingBrands = new Set(["flask", "express", "fastify", "sqlite", "postgresql"]);
+const icon = (id: string) => existingBrands.has(id) ? `/technology/${id}.svg` : `/roadmap/${brands.has(id) ? id : "neutral"}.svg`;
 const labels = {
   language: "Frontend language", runtime: "Backend runtime", backend: "Existing backend",
   database: "Existing database", integrations: "Other integrations", deployment: "Hosting or deployment",
@@ -24,7 +30,8 @@ const descriptions = {
     <legend>Frontend framework</legend>
     <div class="roadmap-options">
       {Object.entries(fields.frontend).map(([id, label]) => (
-        <label class="choice"><input type="radio" name="frontend" value={id} data-label={label} required />{label}</label>
+        <label class="choice"><input type="radio" name="frontend" value={id} data-label={label} checked={id === environmentDefaults.frontend} required />
+          <img class="tech-icon" src={icon(id)} width="24" height="24" alt="" />{label}</label>
       ))}
     </div>
   </fieldset>
@@ -34,10 +41,14 @@ const descriptions = {
       <>
         <label data-when={key === "language" || key === "browserOrigin" ? "frontend:!none" : undefined}>
           {labels[key]}
-          <select name={key} required>
-            <option value="">Select…</option>
-            {Object.entries(fields[key]).map(([id, label]) => <option value={id}>{label}</option>)}
-          </select>
+          <span class="select-wrap">
+            <img class="tech-icon preview-icon" data-icon-preview src={icon(environmentDefaults[key])} width="20" height="20" alt="" />
+            <select name={key} data-environment-icon required>
+              {Object.entries(fields[key]).map(([id, label]) => <option value={id} data-icon={icon(id)} selected={id === environmentDefaults[key]}>
+                <img class="tech-icon option-logo" src={icon(id)} width="20" height="20" alt="" />{label}
+              </option>)}
+            </select>
+          </span>
         </label>
         {"other" in fields[key] && <label data-when={key + ":other"} hidden>{labels[key]} name<input name={key + "Name"} maxlength="160" required /></label>}
         {key === "runtime" && <label data-when="runtime:!unknown" hidden>Version (optional)
@@ -88,6 +99,22 @@ const descriptions = {
   .choice { display: flex; align-items: center; gap: 10px; padding: 14px; min-height: 58px; }
   .choice:has(input:checked), .capability:has(input:checked) { background: var(--selected); border-color: var(--accent); }
   .choice:focus-within, .capability:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tech-icon { flex-shrink: 0; object-fit: contain; }
+  :global([data-theme="dark"]) .tech-icon:is([src$="/astro.svg"], [src$="/flask.svg"], [src$="/express.svg"], [src$="/fastify.svg"], [src$="/deno.svg"]) {
+    background: #f4f1eb; border-radius: 3px; padding: 2px;
+  }
+  .select-wrap { display: block; position: relative; }
+  .preview-icon { position: absolute; inset-inline-start: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .select-wrap select { padding-inline-start: 38px; }
+  @supports (appearance: base-select) {
+    .select-wrap select, .select-wrap select::picker(select) { appearance: base-select; }
+    .select-wrap select { display: flex; align-items: center; gap: 6px; }
+    .select-wrap select::picker-icon { margin-inline-start: auto; flex-shrink: 0; }
+    .select-wrap select::picker(select) { background: var(--surface); color: var(--text); border: 1px solid var(--control); }
+    .select-wrap option { gap: 8px; padding: 8px; }
+    .select-wrap option:hover, .select-wrap option:focus-visible { background: var(--hover); }
+    .select-wrap option::checkmark { order: 1; margin-inline-start: auto; }
+  }
   .capability { display: flex; flex-direction: column; }
   .capability label { padding: 14px; flex: 1; }
   .capability input { display: block; margin: 0 0 10px auto; }

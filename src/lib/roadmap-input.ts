@@ -3,7 +3,7 @@ import { applicationTypes, capabilities, developmentTools, type RoadmapInput } f
 type Environment = RoadmapInput["environment"];
 const fallback = { other: "Other", unknown: "Not sure" };
 export const fields = {
-  frontend: { browser: "Plain HTML / JS", nextjs: "Next.js", react: "React", vue: "Vue", astro: "Astro", svelte: "Svelte", none: "No frontend", ...fallback },
+  frontend: { browser: "Plain HTML / JS", nextjs: "Next.js", react: "React", vue: "Vue", astro: "Astro", svelte: "Svelte", none: "None", ...fallback },
   language: { javascript: "JavaScript", typescript: "TypeScript", dart: "Dart", swift: "Swift", kotlin: "Kotlin", ...fallback },
   runtime: { python: "Python", node: "Node.js", bun: "Bun", deno: "Deno", ...fallback },
   backend: { none: "None", flask: "Flask", express: "Express", fastify: "Fastify", existing: "Existing, framework unknown", ...fallback },
@@ -13,6 +13,19 @@ export const fields = {
   storage: { "persistent-local": "Persistent local disk", ephemeral: "Ephemeral", shared: "Shared storage", unknown: "Not sure" },
   browserOrigin: { "same-origin": "Same origin", "cross-origin": "Separate origins", unknown: "Not sure" },
 } as const;
+
+export const environmentDefaults = {
+  frontend: "unknown", language: "unknown", runtime: "unknown", backend: "none",
+  database: "none", integrations: "none", deployment: "unknown", storage: "unknown", browserOrigin: "unknown",
+} as const satisfies { [K in keyof typeof fields]: keyof typeof fields[K] };
+
+export function syncEnvironmentIcons(root: ParentNode) {
+  root.querySelectorAll<HTMLSelectElement>("select[data-environment-icon]").forEach(select => {
+    const icon = select.selectedOptions[0]?.dataset.icon;
+    const preview = select.parentElement?.querySelector<HTMLImageElement>("[data-icon-preview]");
+    if (icon && preview && preview.getAttribute("src") !== icon) preview.setAttribute("src", icon);
+  });
+}
 
 export function readRoadmapInput(data: FormData): RoadmapInput {
   function choice<T extends string>(key: string, options: readonly T[]): T {

@@ -90,9 +90,7 @@ test("Extended opens directly and visits each live target", async ({
     if (step.demo) {
       await expect(page.locator("[data-tour-preview]")).toHaveCount(1);
       if (step.demo.startsWith("roadmap"))
-        await expect(page.locator("[data-roadmap] input:checked")).toHaveCount(
-          0,
-        );
+        await expect(page.locator("[data-roadmap] input:checked")).toHaveCount(1);
       const sample = page.locator('[data-tour-preview="roadmap"]');
       if (step.demo === "roadmap-results")
         await expect(sample.locator(".results details[open]").first()).toContainText("Prerequisites");

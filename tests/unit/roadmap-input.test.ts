@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
-import { readRoadmapInput } from "../../src/lib/roadmap-input";
+import { environmentDefaults, readRoadmapInput } from "../../src/lib/roadmap-input";
 import { selectRoadmap } from "../../src/lib/roadmap";
+import { publicSelections, validatedSelections } from "../../src/lib/roadmap-request";
 
 function selections() {
   const data = new FormData();
@@ -22,6 +23,21 @@ test("existing storage and constraints keep the pilot from replacing an existing
   data.set("database", "none");
   data.set("constraints", "Must use managed storage");
   expect(selectRoadmap(readRoadmapInput(data))).not.toEqual(pilot);
+});
+
+test("default environment yields planning guidance and survives the enrichment payload", () => {
+  const data = selections();
+  for (const [key, value] of Object.entries(environmentDefaults)) data.set(key, value);
+  data.delete("version");
+  const input = readRoadmapInput(data);
+  expect(input.environment).toMatchObject({
+    frontend: { kind: "unknown" }, language: "unknown", runtime: { kind: "unknown" },
+    backend: { kind: "none" }, database: { kind: "none" }, integrations: "none",
+    deployment: "unknown", storage: "unknown", browserOrigin: "unknown",
+  });
+  expect(input.environment.runtime.version).toBeUndefined();
+  expect(selectRoadmap(input).kind).toBe("planning");
+  expect(validatedSelections(publicSelections(data))).toEqual(input);
 });
 
 test("ignore inactive details and require valid custom input and capability states", () => {

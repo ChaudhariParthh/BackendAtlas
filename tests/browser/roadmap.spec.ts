@@ -1,6 +1,32 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("beginner defaults produce a roadmap without choosing an environment field", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("atlas-tour-seen", "1"));
+  await page.goto("/roadmap/");
+  const root = page.locator("[data-roadmap]");
+  const next = root.getByRole("button", { name: "Continue" });
+  await root.getByRole("radio", { name: "Web Application", exact: true }).press("Space");
+  await next.click();
+  await root.getByRole("radio", { name: "Codex", exact: true }).press("Space");
+  await expect(root.locator(".codex-lockup:visible")).toHaveCount(1);
+  await next.click();
+  await expect(root.getByRole("radio", { name: "Not sure", exact: true })).toBeChecked();
+  for (const [name, value] of Object.entries({ language: "unknown", runtime: "unknown", backend: "none",
+    database: "none", integrations: "none", deployment: "unknown", storage: "unknown", browserOrigin: "unknown" })) {
+    await expect(root.locator(`[name=${name}]`)).toHaveValue(value);
+  }
+  await expect(root.locator("[name=version]")).toHaveValue("");
+  await root.locator("[name=runtime]").selectOption("python");
+  await expect(root.locator(".select-wrap:has([name=runtime]) [data-icon-preview]")).toHaveAttribute("src", "/roadmap/python.svg");
+  await root.locator("[name=runtime]").selectOption("unknown");
+  await next.click();
+  await root.locator("[name=cap-api]").press("Space");
+  await next.click();
+  await expect(root.getByRole("heading", { name: "Implementation Roadmap" })).toBeVisible();
+  await expect(root.locator("[data-panel='5']")).toContainText("Confirm the project boundaries");
+});
+
 for (const width of [1440, 390, 320]) {
   for (const theme of ["Day", "Night", "System"]) {
     test(`roadmap selections and layout at ${width} in ${theme}`, async ({ page }) => {
@@ -41,7 +67,6 @@ for (const width of [1440, 390, 320]) {
       await next.press("Enter");
       await expect(root.getByRole("radio", { name: "Codex", exact: true })).toBeChecked();
       await next.press("Enter");
-      await next.click();
       await expect(root).toHaveAttribute("data-step", "3");
       await root.getByRole("radio", { name: "React", exact: true }).press("Space");
       for (const [name, value] of Object.entries({

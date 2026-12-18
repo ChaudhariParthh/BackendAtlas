@@ -1,5 +1,5 @@
 import type { Step } from "./steps";
-import { readRoadmapInput } from "../lib/roadmap-input";
+import { readRoadmapInput, syncEnvironmentIcons } from "../lib/roadmap-input";
 import { roadmapResults } from "../scripts/roadmap-results";
 
 type Preview = { target: HTMLElement; remove: () => void };
@@ -69,6 +69,7 @@ function roadmapPreview(demo: RoadmapDemo): Preview | undefined {
       const control = element.matches("select") ? element : element.querySelector("input, select");
       control?.removeAttribute("disabled");
     };
+    syncEnvironmentIcons(copy);
     copy.querySelectorAll<HTMLElement>('[data-when="frontend:!none"]').forEach(field => {
       field.hidden = false;
       field.querySelector("select")?.removeAttribute("disabled");

@@ -161,7 +161,7 @@ function choices(input: RoadmapInput) {
   let server = "Confirm the runtime, installed packages and start command before selecting a framework.";
   if (e.backend.kind !== "none" && e.backend.kind !== "unknown") {
     server = `Keep the current backend (${backend}). Extend its routing and error handling before considering a separate service.`;
-    if ((e.backend.kind === "flask" && !python) || (["express","fastify"].includes(e.backend.kind) && !node))
+    if (e.runtime.kind !== "unknown" && ((e.backend.kind === "flask" && !python) || (["express","fastify"].includes(e.backend.kind) && !node)))
       issues.push("The selected runtime differs from the backend profile. Confirm separate processes or correct the runtime before installing packages.");
     if (version && ((e.backend.kind === "flask" && python && (version[0] < 3 || (version[0] === 3 && version[1] < 9))) ||
         (node && ((e.backend.kind === "express" && version[0] < 18) || (e.backend.kind === "fastify" && version[0] < 20)))))
